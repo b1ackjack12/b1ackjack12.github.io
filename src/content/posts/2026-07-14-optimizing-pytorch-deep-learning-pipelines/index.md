@@ -1,6 +1,6 @@
 ---
-title: "Is Your GPU Actually Busy? Diagnosing CPU-GPU Bottlenecks in PyTorch"
-description: "Why training pipelines stall on data loading more often than on compute, and how to prove it with the PyTorch profiler instead of guessing."
+title: "Checking whether the GPU is waiting on the DataLoader with torch.profiler"
+description: "How I use the PyTorch profiler to tell CPU-bound data loading from GPU-bound compute, the num_workers and pin_memory knobs that usually fix it, and a Windows bug that eats trace files."
 seoTitle: "Diagnosing CPU-GPU Bottlenecks in PyTorch Training"
 seoDescription: "Training pipelines stall on data loading more often than on compute. How to prove it with the PyTorch profiler instead of guessing."
 series: "pytorch-performance"
@@ -12,26 +12,25 @@ thumbnail: "./thumbnail.jpg"
 tags: ["pytorch", "deep-learning", "performance", "optimization"]
 ---
 
-In image processing work, the preprocessing step is rarely trivial — decoding, resizing, normalization, and augmentation can easily cost more CPU time than the model costs GPU time. The first time I profiled one of my own training runs, the uncomfortable discovery was that the GPU I was worried about "not being fast enough" was spending a large share of each epoch simply waiting for the CPU to hand it the next batch.
+In image processing work the preprocessing step is rarely trivial. Decoding, resizing, normalization and augmentation can easily cost more CPU time than the model costs GPU time. The first time I profiled one of my own training runs, the GPU I'd been worrying about "not being fast enough" turned out to spend a large share of each epoch waiting for the CPU to hand it the next batch.
 
-Optimizing deep learning pipelines is often less about tweaking model architecture and more about understanding the silent friction between your code and the underlying hardware. When training or inference slows down, the culprit is usually hidden in the interplay between CPU-bound data preprocessing and the GPU’s asynchronous execution. Before you start refactoring your model layers, you need to profile to see where your pipeline is actually stalling.
+So when training slows down, the problem is usually not the model architecture but the handoff between CPU-side data preparation and the GPU's asynchronous execution. Before refactoring any layers, profile and see where the pipeline actually stalls.
 
-## Understanding the Pipeline: CPU vs. GPU
-A typical PyTorch training loop follows a producer-consumer pattern. Your CPU is responsible for loading data, applying augmentations, and moving tensors to the device, while the GPU executes the forward and backward passes. If your CPU cannot feed the GPU fast enough, the GPU sits idle—a state known as being "data-starved." Conversely, if your model is overly complex for your hardware, the GPU becomes the bottleneck.
+## CPU versus GPU in the training loop
 
-To identify which side of this equation is lagging, you must look beyond total execution time and examine the timeline of operations. Profiling allows you to visualize these overlapping tasks and determine if the GPU is waiting for the next batch to be prepared.
+A PyTorch training loop is a producer-consumer pattern. The CPU loads data, applies augmentations and moves tensors to the device; the GPU runs the forward and backward passes. If the CPU can't feed the GPU fast enough the GPU sits idle, which people call being "data-starved". If the model is too heavy for the hardware, the GPU is the bottleneck instead.
 
+Total execution time doesn't tell you which. You need the timeline of operations, so you can see whether the GPU is waiting on the next batch.
 
+## Using the PyTorch profiler
 
-## Leveraging the PyTorch Profiler
-PyTorch provides a built-in profiler that hooks directly into the Autograd engine. Instead of manually timing code blocks with Python’s `time` module, which often introduces overhead and lacks insight into GPU events, you should use the `torch.profiler` context manager.
+PyTorch's built-in profiler hooks into the autograd engine. Timing blocks by hand with Python's `time` module adds overhead and can't see GPU events, so I use the `torch.profiler` context manager instead, with three settings:
 
-When setting up your profiler, you should:
-* **Enable Record Shapes:** This allows you to see the memory footprint of individual operations.
-* **Enable GPU Profiling:** If you are running on CUDA, ensure the profiler is capturing kernel execution times to differentiate between CPU-side overhead and actual GPU kernel duration.
-* **Trace Export:** Export the profile as a Chrome Trace format file. This allows you to open the results in `chrome://tracing` or the Perfetto UI, where you can zoom into individual iterations to see if Autograd tasks (like `backward`) are consuming excessive CPU cycles.
+* `record_shapes=True`, so you can see the memory footprint of individual operations.
+* CUDA activity enabled, so kernel execution times are captured and CPU-side overhead can be separated from actual GPU kernel time.
+* Trace export in Chrome Trace format, which opens in `chrome://tracing` or the Perfetto UI, where you can zoom into single iterations and check whether autograd work like `backward` is eating CPU cycles.
 
-A minimal setup that covers all three points:
+A minimal setup that does all three:
 
 ```python
 import torch
@@ -50,28 +49,27 @@ with profile(
             break
 ```
 
-The `schedule` matters more than it looks: profiling every step distorts the timings you are trying to measure, so skipping the first iterations (which include CUDA context setup and worker spin-up) and sampling a few steady-state steps gives a far more honest picture. The telltale signature of data starvation in the resulting trace is a repeating pattern of GPU idle gaps at the start of every iteration, right before the forward pass kernels launch.
+The `schedule` matters more than it looks. Profiling every step distorts the timings you're trying to measure, so skipping the first iterations (CUDA context setup, worker spin-up) and sampling a few steady-state steps gives a much more honest picture. Data starvation shows up in the trace as a repeating GPU idle gap at the start of every iteration, right before the forward-pass kernels launch.
 
-One Windows-specific gotcha I ran into while testing this exact snippet: the run completed without any exception, but no trace file ever appeared — only an easy-to-miss `Failed to open ... .pt.trace.json` line buried in the log. The cause turned out to be non-ASCII characters in my machine's hostname, which the profiler embeds in the trace filename by default and then fails to write. The fix is one argument: `tensorboard_trace_handler("./log", worker_name="worker0")`. If your traces silently go missing on Windows, check that before you suspect your code.
+One Windows-specific problem I hit while testing this exact snippet: the run finished without an exception, but no trace file ever appeared, just an easy-to-miss `Failed to open ... .pt.trace.json` line buried in the log. The cause was non-ASCII characters in my machine's hostname, which the profiler embeds in the trace filename by default and then fails to write. The fix is one argument: `tensorboard_trace_handler("./log", worker_name="worker0")`. If your traces silently go missing on Windows, check that before you suspect your code.
 
-## Addressing Data Loading Bottlenecks
-If your profile indicates that the `DataLoader` is the primary source of delay, the solution is usually found in the `num_workers` and `pin_memory` configurations. 
+## Fixing data loading
 
-When `num_workers` is set to 0, data loading happens in the main process, blocking your model execution. Increasing this value enables multi-process data loading. However, simply setting this to a high number can lead to context-switching overhead. A useful rule of thumb, based on documentation, is to start with the number of CPU cores and tune downward to find the sweet spot for your specific data augmentation pipeline.
+If the profile points at the `DataLoader`, the fix is usually in `num_workers` and `pin_memory`.
 
-Common strategies for improving data loading throughput include:
-* **Pin Memory:** Setting `pin_memory=True` in your `DataLoader` allows for faster data transfer from CPU to GPU by using page-locked memory, which is essential for maximizing PCIe bandwidth.
-* **Pre-fetching:** Ensure your data is stored in a format that allows for fast random access, such as memory-mapped files or sharded binary formats, rather than thousands of small individual files.
-* **Transform Placement:** Perform heavy image augmentations or tensor conversions on the GPU if possible, rather than using CPU-based libraries that create significant serial bottlenecks.
+With `num_workers` at 0, loading happens in the main process and blocks model execution. Raising it turns on multi-process loading, but setting it very high adds context-switching overhead. The usual advice from the docs is to start at the number of CPU cores and tune downward for your particular augmentation pipeline.
 
+Other things that help:
+* `pin_memory=True` uses page-locked memory for CPU-to-GPU transfers, which is what you need to get full PCIe bandwidth.
+* Store data in a format that allows fast random access, memory-mapped files or sharded binary formats, rather than thousands of small files.
+* Move heavy augmentations or tensor conversions onto the GPU where possible, instead of CPU libraries that serialize everything.
 
+## Autograd and memory
 
-## Analyzing Autograd and Memory
-Sometimes the bottleneck isn't data; it’s the way Autograd tracks operations. Every tensor operation creates a node in the Autograd graph. If you are performing operations that aren't strictly necessary for the gradient calculation, you are wasting cycles.
+Sometimes the bottleneck isn't data but how autograd tracks operations. Every tensor op adds a node to the graph, and ops that aren't needed for the gradient still cost cycles.
 
-Use `torch.autograd.profiler` to identify operations that contribute significantly to the total memory footprint. If you see high overhead in backward passes, check for unnecessary tensor cloning or large intermediate values being stored. Utilizing `torch.utils.checkpoint` can reduce memory usage at the cost of additional computation, which might be a necessary trade-off if your bottleneck is memory-induced page swapping.
-
-
+`torch.autograd.profiler` shows which operations contribute most to the memory footprint. If the backward pass is expensive, look for unnecessary tensor cloning or large intermediates being kept around. `torch.utils.checkpoint` trades extra computation for lower memory, which is worth it when the real bottleneck is memory-induced page swapping.
 
 ## Conclusion
-Profiling is not a one-time task but an essential part of the iterative development process. By using the PyTorch Profiler to distinguish between CPU-bound data loading and GPU-bound compute tasks, you shift from guessing to engineering. Start by visualizing the timeline of your operations, optimize your `DataLoader` settings, and ensure your memory management is efficient before scaling your models further. Clear visibility into your pipeline ensures that your compute resources are always fully utilized.
+
+Profiling is part of the normal development loop rather than a one-off. The profiler lets you separate CPU-bound data loading from GPU-bound compute instead of guessing. Look at the timeline first, fix the `DataLoader` settings, check memory, and only then think about scaling the model.

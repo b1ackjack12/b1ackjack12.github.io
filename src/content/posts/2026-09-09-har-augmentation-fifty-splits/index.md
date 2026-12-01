@@ -1,6 +1,6 @@
 ---
-title: "I Said It Would Take Fifty Splits. Here Are the Fifty Splits"
-description: "Last week's IMU augmentation post ended by calling a two-point hint 'a hypothesis worth fifty splits, not a result.' Fifty splits and 200 training runs later: the hypothesis was real but pointed at the wrong augmentation. The one my five-split experiment dismissed as null turns out to be the best thing you can do for your hardest users."
+title: "Fifty subject splits reversed my five-split augmentation ranking"
+description: "The same three IMU augmentations, now over fifty paired subject splits and 200 training runs. Jitter still hurts, scaling's worst-subject gain halves, and rotation, which five splits called null, is the best of the three."
 seoTitle: "IMU Augmentation Over Fifty Subject Splits, 200 Runs"
 seoDescription: "Five splits ranked the augmentations in the wrong order. Fifty paired splits and 200 training runs find the one that helps the hardest users."
 series: "imu-har"
@@ -12,11 +12,25 @@ thumbnail: "./thumbnail.jpg"
 tags: ["imu", "sensors", "augmentation", "statistics", "activity recognition"]
 ---
 
-[Last week's augmentation post](/posts/imu-augmentation-measured/) ended with a hedge I wrote deliberately: scaling augmentation seemed to lift the worst held-out subject by two points, but the gain leaned on one lucky split, so I filed it as "a hypothesis worth fifty splits, not a result." This blog has a rule about sentences like that now — [unverified claims get measured](/posts/batch-512-textbook-fixes-measured/), especially my own. HAR training runs take three seconds. Fifty random subject splits, four configurations, 200 training runs, eight minutes of GPU. There was never going to be an excuse.
+An [earlier post](/posts/imu-augmentation-measured/) on IMU augmentation ended with a hedge: scaling augmentation seemed to lift the worst held-out subject by two points, but the gain leaned on one lucky split, so I filed it as "a hypothesis worth fifty splits, not a result." I now have a rule about sentences like that: [unverified claims get measured](/posts/batch-512-textbook-fixes-measured/), especially my own. A HAR training run takes three seconds. Fifty random subject splits, four configurations, 200 training runs, eight minutes of GPU.
 
-## The fifty-split verdict
+## Fifty splits, paired
 
-Same protocol as before — nine held-out subjects per split, paired comparisons against baseline within each split — but now with enough statistical muscle to resolve half-point effects. Paired deltas versus baseline, fifty splits:
+Same protocol as before (nine held-out subjects per split, each augmentation compared against baseline within the same split so the split-to-split luck cancels), now with enough splits to resolve half-point effects. The paired statistics at the end of the script are just:
+
+```python
+    print("\n--- paired vs baseline (n=50 splits) ---", flush=True)
+    for name, _ in configs[1:]:
+        r = results[name]
+        for metric in ["acc", "worst", "bot3"]:
+            d = np.array(r[metric]) - np.array(base[metric])
+            t = d.mean() / (d.std(ddof=1) / np.sqrt(len(d)))
+            wins = (d > 0).sum()
+            print(f"{name:<16} {metric:<6}: delta {d.mean():+6.2f} (sd {d.std(ddof=1):5.2f})  "
+                  f"t = {t:+5.2f}  wins {wins}/{len(d)}", flush=True)
+```
+
+Paired deltas versus baseline, fifty splits:
 
 | augmentation | overall accuracy | worst subject | wins (of 50) |
 |---|---|---|---|
@@ -24,24 +38,24 @@ Same protocol as before — nine held-out subjects per split, paired comparisons
 | scaling ±10% | +0.15 (t = +2.8) | +1.00 (t = +3.2) | 33 |
 | rotation ±15° | **+0.35** (t = +3.4) | **+1.55** (t = +4.6) | 34 |
 
-Three verdicts, in ascending order of how much they surprised me.
+Three results, in ascending order of how much they surprised me.
 
-Jitter's conviction stands. Eleven wins out of fifty, t below −4.8 — the recommendation that leads every sensor-augmentation tutorial reliably subtracts a third of a point from this task, for the reason the last post argued: static postures live in small steady gravity offsets, and Gaussian noise is a machine for erasing exactly those.
+Jitter still hurts. Eleven wins out of fifty, t below −4.8, so the recommendation that leads every sensor-augmentation tutorial reliably subtracts a third of a point from this task. The reason is the one the earlier post argued: static postures are separated by small steady gravity offsets, and Gaussian noise erases those.
 
-The scaling hypothesis — the reason this experiment exists — is confirmed, at half strength. The worst-subject gain is real (+1.00, t = 3.2) but half the two-point hint; the lucky split that drove last week's number was, as suspected, flattering it. This is the boring, healthy outcome: the small sample saw a real effect and exaggerated it.
+The scaling hypothesis, the reason this experiment exists, is confirmed at half strength. The worst-subject gain is real (+1.00, t = 3.2) but half the two-point hint; the lucky split was flattering it. The small sample saw a real effect and exaggerated it, which is the boring, healthy outcome.
 
-And then the surprise. **Rotation, which five splits filed under "null," is the best augmentation on every metric.** Plus 0.35 overall — more than double scaling's gain — and +1.55 on the worst subject, t = 4.6, the strongest effect in the table. It also *narrows* the spread: worst-subject standard deviation drops from 8.6 to 7.9, overall from 2.75 to 2.42. Rotation doesn't just raise the average; it specifically rescues the people the model serves worst, which for a wearable product is the metric that decides returns and refunds.
+Then the surprise. Rotation, which five splits filed under "null," is the best augmentation on every metric. Plus 0.35 overall, more than double scaling's gain, and +1.55 on the worst subject at t = 4.6, the strongest effect in the table. It also narrows the spread: worst-subject standard deviation drops from 8.6 to 7.9, overall from 2.75 to 2.42. Rotation specifically helps the people the model serves worst, which for a wearable product is the metric that decides returns and refunds.
 
 ![Fifty small scales weighing the same three objects, revealing a ranking that a single large scale got wrong](./figure-1.jpg)
 
-## Small samples don't just miss effects — they misrank them
+## Small samples misrank, they don't just miss
 
-The uncomfortable takeaway isn't that five splits lacked power; I knew that and said so. It's that the five-split experiment produced a *plausible wrong answer*: it pointed at scaling as the promising augmentation and rotation as noise, when the truth is the reverse. If I'd had slightly less caution — or slightly more deadline — the production recipe would have shipped with the second-best augmentation and without the best one. Underpowered experiments don't return "insufficient data"; they return confident-looking rankings drawn from a lottery. That's a sharper version of what [the seed-noise post](/posts/seed-noise-vs-real-improvements/) measured for single comparisons.
+The uncomfortable part isn't that five splits lacked power; I knew that and said so. It's that the five-split experiment produced a plausible wrong answer: scaling as the promising augmentation, rotation as noise, when the truth is the reverse. With a closer deadline, the production recipe would have shipped with the second-best augmentation and without the best one. Underpowered experiments don't return "insufficient data"; they return confident-looking rankings drawn from a lottery, a sharper version of what [the seed-noise post](/posts/seed-noise-vs-real-improvements/) found for single comparisons.
 
-One more small embarrassment worth recording: the five-split baseline read 94.45%; the fifty-split baseline is 92.67%. The first five seeds happened to draw easy test subjects. Even the *headline number* of last week's post was nearly two points of luck.
+One more small embarrassment: the five-split baseline read 94.45%; the fifty-split baseline is 92.67%. The first five seeds happened to draw easy test subjects, so even the headline number of the earlier post was nearly two points of luck.
 
-## The recipe, and the eight-minute excuse
+## The recipe
 
-So the measured IMU augmentation policy, final form: **rotation ±15° on, scaling optional, jitter off.** The physical story is satisfying — rotation simulates exactly the variation that subject splits expose, differences in device mounting and body geometry, so it patches the model's weakness where it's weakest — but the story only earned belief after the statistics did.
+So the IMU augmentation policy I'm using now: rotation ±15° on, scaling optional, jitter off. The physical story is satisfying (rotation simulates the variation subject splits expose, differences in device mounting and body geometry), but it only earned belief after the statistics did.
 
-The meta-lesson is the one this blog keeps circling: at three seconds per training run, the fifty-split experiment costs less than a coffee break, and it *reversed* the practical conclusion of its five-split predecessor. For small models — and sensor models are almost all small models — the barrier to real statistics isn't compute anymore. It's remembering that the cheap version of the experiment isn't just imprecise; it can be precisely wrong.
+At three seconds per training run, the fifty-split experiment costs less than a coffee break, and it reversed the practical conclusion of its five-split predecessor. For small models, and sensor models are almost all small, the barrier to real statistics isn't compute. It's remembering to run the bigger experiment, because the cheap one can be confidently wrong, not just imprecise.

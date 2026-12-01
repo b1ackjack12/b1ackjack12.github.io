@@ -1,6 +1,6 @@
 ---
-title: "Quantization Cost My Model 0.13 Points. Preprocessing Bugs Cost Up to 72"
-description: "I injected the classic image preprocessing mistakes — BGR order, missing normalization, wrong stats, JPEG artifacts, resize errors — into a controlled pipeline one at a time and measured exactly what each one costs. The ranking is not what code reviews optimize for."
+title: "Nine image preprocessing bugs ranked by what they cost: 0.5 to 72 points"
+description: "I injected classic preprocessing mistakes (BGR order, missing normalization, wrong stats, JPEG artifacts, resize errors) into a frozen CIFAR-10 model one at a time. The most-reviewed bug cost 0.5 points; a missing /255 cost 72."
 seoTitle: "Image Preprocessing Bugs Ranked by Accuracy Cost"
 seoDescription: "BGR order, missing normalization, wrong stats, JPEG artifacts and resize errors injected one at a time. The costliest bug took 72 points."
 series: "deployment"
@@ -12,11 +12,24 @@ thumbnail: "./thumbnail.jpg"
 tags: ["image-processing", "deployment", "opencv", "deep-learning", "debugging"]
 ---
 
-The deployment posts on this blog have been checking the model: [export parity to 4.3e-06](/posts/har-model-to-int8-onnx/), [quantization loss measured at 0.13 points](/posts/quantizing-onnx-models-in-practice/). But between the verified artifact and the actual camera sits a stage nobody parity-checks: preprocessing, usually rewritten from the training code into another language or library for serving — Python/PIL on one side, C++/OpenCV on the other. Every image engineer I know, myself included, has shipped at least one bug across that rewrite. What I'd never seen is a table of what each classic mistake actually *costs*, so I built one.
+The deployment posts so far have checked the model: [export parity to 4.3e-06](/posts/har-model-to-int8-onnx/), [quantization loss measured at 0.13 points](/posts/quantizing-onnx-models-in-practice/). But between the verified artifact and the camera sits a stage nobody parity-checks: preprocessing, usually rewritten from Python and PIL into C++ and OpenCV for serving. Every image engineer I know, myself included, has shipped at least one bug across that rewrite. What I'd never seen is a table of what each classic mistake costs, so I built one.
 
-The setup: a small CNN trained on CIFAR-10 to **89.51%** test accuracy (15 epochs, 36 seconds — this experiment wants a healthy model, not a record), with a bog-standard pipeline: RGB, divide by 255, normalize with the dataset's mean and std. Then I evaluated the same frozen model through nine broken variants of that pipeline, each reproducing a bug I have either written or debugged in real code. No retraining, no errors thrown anywhere — every variant produces perfectly valid tensors. Only the numbers change.
+The setup: a small CNN trained on CIFAR-10 to 89.51% test accuracy (15 epochs, 36 seconds) with an ordinary pipeline: RGB, divide by 255, normalize with the dataset's mean and std. Then I evaluated the same frozen model through nine broken variants of that pipeline, each a bug I have written or debugged in real code. No retraining, no exceptions. Every variant produces valid tensors; only the numbers change.
 
-## The damage table
+The reference pipeline:
+
+```python
+def base_norm(u8, mean=CIFAR_MEAN, std=CIFAR_STD, scale=255.0, bgr=False, normalize=True):
+    x = u8.astype(np.float32)
+    if bgr:
+        x = x[..., ::-1]
+    x = x / scale
+    if normalize:
+        x = (x - mean) / std
+    return np.ascontiguousarray(x.transpose(0, 3, 1, 2))
+```
+
+## The table
 
 | pipeline | accuracy | damage |
 |---|---|---|
@@ -33,28 +46,28 @@ The setup: a small CNN trained on CIFAR-10 to **89.51%** test accuracy (15 epoch
 
 Chance on CIFAR-10 is 10%. The bottom row is a model one step from guessing, produced by one missing line, throwing zero exceptions.
 
-## The bug everyone reviews for is the one that doesn't matter
+## The bug everyone reviews for barely matters
 
-Start at the top, because it's the funniest row: using ImageNet's mean/std on CIFAR data — the canonical copy-paste error, the one that gets flagged in every code review and tutorial comment section — cost **half a point**. The two normalizations are similar affine maps, and the network's first batch-norm layer re-standardizes activations anyway, absorbing most of the residual shift. I'm not endorsing the bug; it's still wrong, and it will bite harder on models without early normalization layers. But there's a lesson about review culture in the fact that the most-policed preprocessing mistake was the cheapest one on the table by an order of magnitude.
+Using ImageNet's mean/std on CIFAR data, the canonical copy-paste error, the one that gets flagged in every code review, cost half a point. The two normalizations are similar affine maps, and the network's first batch-norm layer re-standardizes activations anyway, absorbing most of the shift. It's still wrong, and it will bite harder on models without early normalization layers. But the most-policed preprocessing mistake was the cheapest one on the table by an order of magnitude.
 
-The rows that actually hurt divide cleanly into two families.
+The rows that hurt split into two groups.
 
-## Family one: distribution shifts, dose-dependent
+## Distribution shifts, which scale with severity
 
-JPEG artifacts and resize errors degrade smoothly with severity — quality 80 costs 7 points, quality 50 costs 13, aggressive nearest-neighbor resizing costs 32. These are the "the camera pipeline isn't what you trained on" family, and their signature is *plausibility*: 76% accuracy doesn't look broken in a demo, it looks like a slightly disappointing model. The interpolation rows deserve a special glance from anyone writing serving code: the same geometric operation done with `INTER_NEAREST` instead of `INTER_LINEAR` — a one-constant difference — **doubled** the damage from 16 to 32 points. Interpolation flags are not a style choice.
+JPEG artifacts and resize errors degrade smoothly with severity: quality 80 costs 7 points, quality 50 costs 13, aggressive nearest-neighbor resizing costs 32. What makes them dangerous is that the result looks plausible: 76% accuracy doesn't look broken in a demo, it looks like a slightly disappointing model. The same resize done with `INTER_NEAREST` instead of `INTER_LINEAR`, a one-constant difference, doubled the damage from 16 to 32 points.
 
-BGR belongs to this family too, and it's the one I'd nominate as most dangerous per unit of visibility. OpenCV loads images blue-first; nearly everything else assumes red-first; the swap costs 12.7 points, and — this is the trap — the model still scores 77%. It works well enough to pass a casual smoke test, demo fine on easy inputs, and ship. A bug that halves your error margin while looking like a mediocre Tuesday is far more likely to reach production than one that breaks everything.
+BGR belongs in this group too, and it's the one I'd call most dangerous per unit of visibility. OpenCV loads images blue-first; nearly everything else assumes red-first. The swap costs 12.7 points, and the model still scores 77%. It passes a smoke test, demos fine on easy inputs, and ships. A bug that looks like a mediocre model is far more likely to reach production than one that breaks everything.
 
 ![An assembly line where a paint robot has quietly swapped red and blue paint on a row of products, and the inspector further along squints slightly but stamps them approved](./figure-1.jpg)
 
-## Family two: scale bugs, which are fatal
+## Scale bugs, which are fatal
 
-The last two rows aren't degradation, they're destruction. Skip normalization and accuracy falls to 46%; feed 0–255 floats into a normalizer expecting 0–1 and you get 17% — the network receives inputs a hundred standard deviations from anything it saw in training, and the learned features simply don't fire. What makes these bugs common isn't carelessness, it's *interfaces*: `PIL.Image` gives you 0–255 uint8, `ToTensor()` silently rescales to 0–1, OpenCV gives you 0–255 again, and somewhere in a C++ port someone divides by 255 twice or not at all. The dtype is float32 either way. Nothing complains.
+The last two rows aren't degradation, they're destruction. Skip normalization and accuracy falls to 46%. Feed 0–255 floats into a normalizer expecting 0–1 and you get 17%: the network receives inputs a hundred standard deviations from anything it saw in training, and the learned features don't fire. What makes these bugs common is interfaces, not carelessness. `PIL.Image` gives you 0–255 uint8, `ToTensor()` silently rescales to 0–1, OpenCV gives you 0–255 again, and somewhere in a C++ port someone divides by 255 twice or not at all. The dtype is float32 either way. Nothing complains.
 
-## The defense that catches every row
+## A test that catches every row
 
-Here's what strikes me about that table as a testing problem: no unit test on the *model* catches any of it, and no type system catches it either — every broken pipeline emits float32 tensors of the right shape. The ONNX parity checks I keep [preaching](/posts/what-actually-breaks-exporting-pytorch-to-onnx/) verify the model in isolation; today's table is the complement, the pipeline in isolation, and it needs its own test.
+No unit test on the model catches any of this, and no type system does either, because every broken pipeline emits float32 tensors of the right shape. The ONNX parity checks I keep [recommending](/posts/what-actually-breaks-exporting-pytorch-to-onnx/) verify the model in isolation. The pipeline needs its own test.
 
-The cheap version has been standard practice in signal processing labs forever: **golden samples**. Freeze a handful of raw input images at training time, record the training pipeline's final logits for them, and make the serving stack — whatever language it's written in — reproduce those logits within tolerance as a startup or CI check. Ten images and an `allclose` catches every single row of the damage table, including the half-point one, because it compares the *pipelines* end to end rather than trusting each stage's plausible-looking output. It's twenty lines, and it would have saved me from every preprocessing bug I've shipped — the count of which I'll keep to myself.
+The cheap version has been standard practice in signal processing labs forever: golden samples. Freeze a handful of raw input images at training time, record the training pipeline's final logits for them, and make the serving stack, whatever language it's in, reproduce those logits within tolerance as a startup or CI check. Ten images and an `allclose` catch every row of the table, including the half-point one, because the check compares pipelines end to end. It's twenty lines, and it would have saved me from every preprocessing bug I've shipped.
 
-The through-line of the deployment series, then, in one sentence each: the export can be verified to 1e-6, the quantizer costs a tenth of a point when handled with care — and the innocent-looking resize-and-normalize glue code around them can quietly cost you everything from half a point to the whole model. Budget your paranoia accordingly.
+So far in the deployment series: the export can be verified to 1e-6, the quantizer costs a tenth of a point, and the resize-and-normalize glue code around them can cost anything from half a point to the whole model. That's where I'd spend the testing effort.

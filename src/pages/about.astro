@@ -2,44 +2,42 @@
 import Layout from '../layouts/Layout.astro';
 const baseTrim = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Layout title="About — AI Tech Blog" description="About this blog and its author: an algorithm developer working on IMU sensor fusion and image processing.">
+<Layout title="About" description="Who writes this blog, how the experiments are run, and what the numbers do and don't cover.">
   <div class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
     <h1 class="text-4xl font-bold mb-8 text-gray-900 dark:text-gray-100">About</h1>
     <div class="prose max-w-none text-gray-800 dark:text-gray-200">
-      <h2>About This Blog</h2>
+      <h2>What this blog is</h2>
       <p>
-        This blog is my personal study log. I write about the machine learning and
-        engineering topics I am actively learning and using at work — PyTorch internals,
-        GPU environments, model optimization for edge devices, and the practical side of
-        working with large language models.
+        A log of things I measured instead of assumed. Most posts start with a piece of advice I had been
+        following (raise num_workers, enable TF32, use CutMix, keep the 2.56-second window) and end with
+        a table of what it actually did on my machine, with enough seeds or splits to tell a real effect
+        from noise. Where I was wrong in an earlier post, the later post says so and links back.
       </p>
       <p>
-        Writing things down forces me to actually understand them. Publishing them keeps
-        me honest: every article here is reviewed and fact-checked before it goes live,
-        and I correct posts when I find mistakes.
-      </p>
-
-      <h2>About the Author</h2>
-      <p>
-        I write under the name <strong>B1ack</strong>. I work as an <strong>algorithm
-        developer for IMU sensors and image processing</strong>. My day-to-day work
-        involves sensor signal processing, computer vision pipelines, and deploying
-        models to resource-constrained hardware — which is why topics like CUDA setup,
-        pipeline profiling, and quantization show up often on this blog.
+        The posts are grouped into <a href={`${baseTrim}/series/`}>series</a>. Each one carries the same
+        harness from post to post, so a number in one post can be compared with the same number in the next.
       </p>
 
-      <h2>What You Will Find Here</h2>
+      <h2>How the experiments are run</h2>
       <ul>
-        <li>Deep learning framework internals and practical usage (PyTorch, JAX)</li>
-        <li>GPU and development environment setup guides</li>
-        <li>Model optimization for edge and embedded targets</li>
-        <li>Notes on evaluating and integrating large language models</li>
+        <li>One workstation: Windows 11, an RTX 4080 SUPER, PyTorch with CUDA. Timings are from that box and nothing else.</li>
+        <li>Image experiments use CIFAR-10 with a small ResNet18 variant and a fixed short training budget (usually 10 epochs, sometimes 40 or 80).</li>
+        <li>Sensor experiments use the public UCI HAR dataset with a small 1-D CNN, evaluated on subjects the model never saw. Most of them use fifty paired subject splits.</li>
+        <li>Comparisons are paired: the same seeds or the same splits for every arm, reported with a t-statistic and a count of how many seeds or splits went the same way.</li>
+        <li>Each post ends with what it does not cover. A result from one dataset, one model and one budget is just that.</li>
       </ul>
 
-      <h2>Get in Touch</h2>
+      <h2>Who writes it</h2>
       <p>
-        Found an error, or want to discuss a topic? See the
-        <a href={`${baseTrim}/contact`}>contact page</a> — I read every message.
+        I write under the name <strong>B1ack</strong>. I work as an algorithm developer on IMU sensors and
+        image processing, which is why sensor windows, quantization and deployment keep showing up here.
+        The blog is a personal project and does not speak for my employer.
+      </p>
+
+      <h2>Corrections</h2>
+      <p>
+        If a number looks wrong or a setup is unclear, use the
+        <a href={`${baseTrim}/contact/`}>contact page</a>. I read every message and fix posts when I'm shown a mistake.
       </p>
     </div>
   </div>
