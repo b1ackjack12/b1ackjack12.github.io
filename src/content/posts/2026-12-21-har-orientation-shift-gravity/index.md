@@ -67,7 +67,7 @@ All nine channels with augmentation is the best arm at every angle except 90: 93
 
 ## What I'd do with this
 
-If the device is mounted the same way in training and in use, keep gravity; that was the earlier result and it holds here at 0 degrees. If the mounting can vary by a few tens of degrees, still keep gravity, and train with random rotations at least as large as the variation you expect. Rotation augmentation at ±30 degrees cost under a point at 0 degrees in the raw arm and recovered 13 to 22 points at 30 to 60. Removing gravity is the wrong tool for this: it gives up five points at the nominal orientation to buy a robustness it doesn't fully deliver, and augmentation buys more of the robustness without giving up the five points.
+If the device is mounted the same way in training and in use, keep gravity; that was the earlier result and it holds here at 0 degrees. If the mounting can vary by a few tens of degrees, still keep gravity, and train with random rotations at least as large as the variation you expect. Rotation augmentation at ±30 degrees cost nothing at 0 degrees in the raw arm (it gained 0.8 points there) and recovered 13 to 22 points at 30 to 60. Removing gravity is the wrong tool for this: it gives up five points at the nominal orientation to buy a robustness it doesn't fully deliver, and augmentation buys more of the robustness without giving up the five points.
 
 If the mounting can be anything, including a quarter turn, this table says none of these models is good enough, and the honest answer is training data recorded at those orientations, or augmentation that covers the full range, which I haven't tested.
 
