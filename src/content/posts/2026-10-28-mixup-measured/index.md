@@ -1,8 +1,8 @@
 ---
 title: "Mixup's confidence drop is predictable from Beta(α, α), and it made ECE worse"
-description: "Mixup at α=0.2 and 1.0 on a 10-epoch CIFAR ResNet18, five paired seeds. α=0.2 is an accuracy null that doubles ECE, α=1.0 costs 1.76 points, and mean confidence lands near the Beta expectation of the targets."
+description: "Mixup at α=0.2 and 1.0 on a 10-epoch CIFAR ResNet18, five paired seeds. α=0.2 is an accuracy null that raises ECE from 2.85 to 4.70, α=1.0 costs 1.76 points, and mean confidence lands near the Beta expectation of the targets."
 seoTitle: "Mixup Calibration Measured: Obedient, Not Miscalibrated"
-seoDescription: "Mixup at a 10-epoch budget: α=0.2 doubles calibration error, α=1.0 costs 1.76 points, and mean confidence is predictable from the Beta distribution."
+seoDescription: "Mixup at a 10-epoch budget: α=0.2 raises ECE from 2.85 to 4.70, α=1.0 costs 1.76 points, and mean confidence is predictable from the Beta distribution."
 series: "cutmix-tax"
 slug: "mixup-measured"
 date: 2026-10-28
@@ -64,3 +64,11 @@ That's why "mixup improves calibration" inverted here, the same way "label smoot
 At a short budget, if you want honest probabilities: [temperature scaling](/posts/temperature-scaling-measured/) took the plain baseline to ECE ~1.0 with one scalar fitted on 500 images, accuracy untouched. Native label smoothing at the matched 0.02 dose got ECE 1.21. Mixup at either standard dose made both accuracy and calibration worse. If you use mixup anyway for its long-schedule gains, its deflated confidence is a systematic, dose-shaped distortion, which temperature scaling can mostly re-sharpen (it fitted T = 0.75 on my smoothing-deflated model and recovered most of the damage).
 
 Caveats: one dataset, one small model, one optimizer recipe, and above all one budget, 10 epochs against the technique's native 90–200. I haven't measured the long-schedule regime, and nothing here contradicts mixup's accuracy gains there. What I'd defend anywhere is the mechanism: the targets have a computable average confidence, the trained model converges to it, and whether that reads as better calibration or the worst ECE on your bench depends on how overconfident you were before.
+
+## References
+
+- [Zhang et al., mixup: Beyond Empirical Risk Minimization (2017)](https://arxiv.org/abs/1710.09412)
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

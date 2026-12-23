@@ -1,6 +1,6 @@
 ---
-title: "Batch 1 used 8% of my GPU, and the biggest batch was never the fastest"
-description: "Batch size swept from 1 to 256 over three model sizes, fp32 and fp16, on an RTX 4080 SUPER. The first eight images are free, fp16 is slower than fp32 until batch 16, and peak throughput sits at batch 16 to 64."
+title: "Batch 1 used 8% of my GPU, and the biggest batch was rarely the fastest"
+description: "Batch size swept from 1 to 256 over three model sizes, fp32 and fp16, on an RTX 4080 SUPER. The first eight images are free, fp16 is slower than fp32 until batch 16, and peak throughput for the ResNets sits at batch 16 to 64."
 seoTitle: "GPU Inference Batching Curve: Batch 1 to 256, fp32 and fp16"
 seoDescription: "Batch size swept 1 to 256 over three model sizes on an RTX 4080 SUPER. The first eight images are free and fp16 is slower until batch 16."
 series: "deployment"
@@ -64,9 +64,9 @@ Push batch size past the flat zone and throughput climbs until the GPU saturates
 | ResNet50 fp32 | 201 img/s | 1,982 img/s (b16) | **10.1%** |
 | ResNet50 fp16 | 158 img/s | 3,535 img/s (b32) | 4.5% |
 
-The last column is the headline: batch-1 serving uses between 2% and 10% of what the same card delivers at its best batch. A 4080 SUPER serving ResNet18 one request at a time is, in effect, a twelfth of a GPU.
+The last column is the headline: batch-1 serving uses between 1% and 10% of what the same card delivers at its best batch. A 4080 SUPER serving ResNet18 one request at a time is, in effect, a twelfth of a GPU.
 
-What I hadn't expected is that peak throughput happens at moderate batches, 16 to 64, and then declines. ResNet50 fp32 drops from 1,982 img/s at batch 16 to 1,546 at batch 256, a 22% loss for going bigger; ResNet18 fp32 loses 17% between batch 32 and 256. My guess is cache thrashing once the GPU is saturated, though I haven't profiled it. "Crank the batch until OOM", my default for offline jobs, lands past the optimum. The biggest batch was never the fastest for any model here.
+What I hadn't expected is that for the two 224×224 models peak throughput happens at moderate batches, 16 to 64, and then declines. ResNet50 fp32 drops from 1,982 img/s at batch 16 to 1,546 at batch 256, a 22% loss for going bigger; ResNet18 fp32 loses 17% between batch 32 and 256. My guess is cache thrashing once the GPU is saturated, though I haven't profiled it. "Crank the batch until OOM", my default for offline jobs, lands past the optimum. The biggest batch was the fastest only for SmallResNet in fp16.
 
 ![A cargo ship being loaded far past its efficient waterline while smaller, faster boats depart fully loaded](./figure-1.jpg)
 
@@ -81,3 +81,10 @@ So fp16 at batch 1 is a small loss and fp16 at batch 32 and up is the biggest si
 For ResNet18 fp16, batch 32 costs 3.37 ms of compute, so a dynamic batcher that waits a few milliseconds to fill a batch turns 388 img/s into 9,489, a 24x capacity gain, for single-digit added latency. That is the whole trick behind dynamic batching in inference servers, and you don't need their scale for it to pay: the gap between "one request, one forward pass" and "wait 5 ms, batch what arrived" is the difference between twenty GPUs and one.
 
 All of this is from one machine (RTX 4080 SUPER, torch 2.6, cudnn.benchmark on, medians of 200 runs), and the knees will sit elsewhere on other hardware. The shape should carry, and the sweep takes three minutes: batch until per-batch latency stops being flat, check whether you've crossed the fp16 crossover, and stop before the decline.
+
+## References
+
+- [PyTorch tutorial, Channels Last Memory Format](https://pytorch.org/tutorials/intermediate/memory_format_tutorial.html)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

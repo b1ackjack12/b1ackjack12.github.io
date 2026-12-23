@@ -63,3 +63,9 @@ Why would a soft-target model carry a flat tax at all? The [cross-entropy minimi
 Training the 40-epoch arms again also reran the [budget sweep's](/posts/cutmix-budget-crossover/) accuracy comparison on the same seeds. First run: CutMix − baseline **+0.12** (t = +1.4, 4/5). This run: **+0.34** (t = +4.2, 5/5), with the 10-epoch rerun at −3.31 against the earlier −3.08. Nothing in the code changed except the probe; `cudnn.benchmark` picks kernels nondeterministically, so same-seed runs [aren't bit-identical here](/posts/pytorch-same-seed-different-model/). I'd now put the 40-epoch CutMix effect between +0.1 and +0.3, small and probably real, and still short of the point-sized win the gain curves predict at 80.
 
 Things this doesn't cover: one dataset, one small model, one augmentation at one dose, two budgets, and a probe built from CutMix's own sampler, so a different box distribution would shift every number in the bins. What I'd keep: per-example obedience is learnable with budget, and the clean-image drift I over-explained is a uniform hedge decaying with fit. If you need honest probabilities from a CutMix model, [one fitted temperature](/posts/temperature-scaling-measured/) should correct a flat tax almost perfectly.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [PyTorch documentation, Reproducibility](https://pytorch.org/docs/stable/notes/randomness.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

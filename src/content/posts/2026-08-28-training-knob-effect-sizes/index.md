@@ -58,3 +58,10 @@ The other end of the table teaches the same lesson more violently. Quadrupling t
 The table amounts to a debugging priority list. Check the multi-sigma knobs first: augmentation present, weight decay nonzero, learning rate sane for your schedule length and batch size. Any of those being wrong costs more than every trick in the trick tier can repay. Only then does it make sense to go into the sub-sigma tier, and the last post says what that costs: seeds, in bulk.
 
 Caveats: 10-epoch schedule, one model, one dataset. At full convergence the rankings shift. Weight decay tends to matter even more, batch 512 becomes fixable with properly scaled LR and warmup, and lr=0.05's advantage over 0.1 may invert. I haven't tested any of that here. This table isn't a lookup of universal constants, just a demonstration that effect sizes are cheap to measure (eighteen runs, half an hour, thanks to [the 98-second training loop](/posts/dataloader-num-workers-windows/)) and wildly unequal. The expensive mistake is tuning tricks while a two-sigma fundamental sits wrong underneath them.
+
+## References
+
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [Loshchilov and Hutter, Decoupled Weight Decay Regularization (2017)](https://arxiv.org/abs/1711.05101)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

@@ -59,3 +59,9 @@ The best batch-512 configuration came from ignoring batch size and reusing the o
 The real result, though, is that at this training budget batch 512 has no upside. Its best configuration still sits 2.7 points below the batch-128 baseline and 3.8 below batch-128's own best. It isn't even faster: 8.2 seconds per epoch versus 7.4, because this small model saturates my GPU well before batch 128.
 
 Caveats: everything here is 10-epoch, one model, one dataset. At 90-plus epochs with gradual multi-epoch warmup, the regime the rule was written for, I'd expect the textbook to do much better, but I haven't run that. The lesson I'd keep is that hyperparameter advice ships with an invisible schedule attached, not just an invisible OS ([as the DataLoader post showed](/posts/dataloader-num-workers-windows/)). Retracting this claim cost twelve training runs, which is cheap.
+
+## References
+
+- [Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour (2017)](https://arxiv.org/abs/1706.02677)
+- [Loshchilov and Hutter, SGDR: Stochastic Gradient Descent with Warm Restarts (2016)](https://arxiv.org/abs/1608.03983)
+- [PyTorch documentation, torch.utils.data (DataLoader, num_workers, persistent_workers)](https://pytorch.org/docs/stable/data.html)

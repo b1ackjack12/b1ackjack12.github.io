@@ -57,3 +57,11 @@ There's also a small dose-response in the two Cutout arms: 19% erased costs −1
 Across the three posts, every occlusion-or-blend augmentation I've measured loses or ties at this budget. Mixup α=0.2 was [the lone null](/posts/mixup-measured/), and it deletes nothing; CutMix p=0.5 (−0.92), standard Cutout (−1.90), CutMix p=1.0 (−3.08) and matched Cutout (−4.40) line up by how much image they destroy per step. The ImageNet-leaderboard ordering, CutMix over mixup over Cutout, is a long-schedule ranking of benefits; at a tenth of the schedule it reorders into a ranking of harms by erased pixels.
 
 Caveats: one dataset, one small model, one budget, and none of this contradicts what these techniques do at 200 epochs. What I'd expect to hold at any schedule: if you cut holes in your training images, the soft label is the part of CutMix that gives accuracy back, not the part that takes it. I had that backwards until the zero-filled control arm.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [Zhang et al., mixup: Beyond Empirical Risk Minimization (2017)](https://arxiv.org/abs/1710.09412)
+- [DeVries and Taylor, Improved Regularization of Convolutional Neural Networks with Cutout (2017)](https://arxiv.org/abs/1708.04552)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

@@ -64,3 +64,8 @@ It wasn't free. Subject 9 dropped from 86.8% to 83.7%, and one of the previously
 Run the per-class confusion before anything else. "94% accurate" turned out to mean "one binary distinction is broken for a minority of bodies", and no aggregate-level tuning would have found that. Then let the failure's physics propose the fix; the calibration idea fell straight out of the gravity mechanism. And keep reporting the distribution, because the mean moved 1.4 points under an intervention whose real effect was +7.7 for one person and −3.1 for another.
 
 Sixty models, three minutes of GPU each way, and the benchmark's single number turned into a mechanism, a fix, and a known cost.
+
+## References
+
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

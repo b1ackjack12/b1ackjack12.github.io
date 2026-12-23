@@ -61,3 +61,9 @@ The naive model of TTA, more views more better, dies in row three. Four extra tr
 Because of where the bill arrives. A training trick costs once, on your GPU, before deployment. TTA costs at serving time, on every request, forever. The 2.0x in the table is exactly the throughput cut a serving fleet takes, with none of the muddiness of [the batching curves](/posts/gpu-inference-batching-measured/) to hide behind (the timing scaled exactly with view count, 2.0x/5.0x/10.0x, no fixed overhead to amortize). Whether that trade is good depends on which side of the meter you live on. If your model serves millions of requests a day at tight latency, +0.56 for double the fleet is probably a bad deal. If you run batch evaluation, offline scoring, or medical or safety-critical inference where accuracy is the whole point, half-price throughput for the biggest single gain I've measured is a bargain.
 
 Caveats: one dataset, one small model, 32×32 images where a 2-pixel shift is proportionally large. Flip TTA only makes sense for data with genuine mirror symmetry (photos yes, digits and text no; a mirrored "3" is not a "3"). But the lesson travels: the cheapest accuracy on the menu wasn't in the training loop, where I'd spent a month digging for scraps with paired t-tests. It was in the eval loop, dismissed as a competition hack.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

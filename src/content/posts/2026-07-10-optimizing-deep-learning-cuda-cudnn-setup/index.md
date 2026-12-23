@@ -7,6 +7,7 @@ slug: "optimizing-deep-learning-cuda-cudnn-setup"
 date: 2026-07-10
 author: "B1ack"
 draft: false
+noindex: true
 keyword: "ML Initial Settings"
 thumbnail: "./thumbnail.jpg"
 tags: ["deep-learning", "nvidia", "cuda", "cudnn", "gpu-acceleration"]

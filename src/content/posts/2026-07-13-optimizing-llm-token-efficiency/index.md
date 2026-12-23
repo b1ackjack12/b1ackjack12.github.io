@@ -7,6 +7,7 @@ slug: "optimizing-llm-token-efficiency"
 date: 2026-07-13
 author: "B1ack"
 draft: false
+noindex: true
 thumbnail: "./thumbnail.jpg"
 tags: ["llm", "ai-engineering", "prompt-engineering", "cost-optimization"]
 ---

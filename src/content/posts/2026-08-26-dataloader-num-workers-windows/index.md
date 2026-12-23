@@ -76,3 +76,9 @@ One null result: `pin_memory`, the other flag tutorials hand out for free speed,
 ## What I changed
 
 My loaders now read `num_workers=4, persistent_workers=True`. Performance advice ships with an invisible environment attached, and `num_workers` turns out to be a Linux idiom that Windows punishes at three and a half seconds per worker per epoch. The loop that told me so, time per epoch and time to first batch side by side, takes ten lines, and the first-batch column identified the problem before I'd formed a theory. Caveats: one machine, torch 2.6.0+cu126, CIFAR-sized samples. Your plateau will sit wherever your GPU-to-augmentation ratio puts it.
+
+## References
+
+- [PyTorch documentation, torch.utils.data (DataLoader, num_workers, persistent_workers)](https://pytorch.org/docs/stable/data.html)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

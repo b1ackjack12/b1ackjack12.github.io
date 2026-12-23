@@ -63,3 +63,10 @@ Even with all fifteen seeds per arm, the gap isn't statistically significant. Th
 Variance shrinks as schedules lengthen; converged 200-epoch CIFAR runs are commonly reported near 0.1–0.2%p std, an order of magnitude tighter than my 10-epoch runs. But short schedules are exactly where hyperparameter choices and "quick checks" get decided in practice. And per the [determinism post](/posts/pytorch-same-seed-different-model/), all of this sits on top of same-seed GPU non-determinism.
 
 What I've changed: three seeds minimum for anything I'll act on, five if the gap looks smaller than a point, always reported as mean ± std, and a gap has to beat twice its standard error before I'm allowed an opinion. Effects too small to detect this way get treated as undetected, not as small wins. That costs 3–5x the compute, which is the real reason nobody does it, and why I spent a day making each run cost 98 seconds instead of four minutes.
+
+## References
+
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [PyTorch documentation, torch.utils.data (DataLoader, num_workers, persistent_workers)](https://pytorch.org/docs/stable/data.html)
+- [PyTorch documentation, Reproducibility](https://pytorch.org/docs/stable/notes/randomness.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

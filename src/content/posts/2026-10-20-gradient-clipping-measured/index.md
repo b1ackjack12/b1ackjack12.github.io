@@ -37,7 +37,7 @@ for x, y in train_loader:
 | lr 3e-3 + clip 1.0 | 83.55 ±1.05 | **−3.43** | −10.6 | 0/5 |
 | lr 3e-3 + clip 0.3 | **73.13 ±1.04** | **−13.85** | −24.5 | 0/5 |
 
-It's the warmup table inverted on every row. At the tuned rate, where warmup was a harmless no-op, clipping charges a real tax: −0.62, zero wins in five, t of −6.4. At the hot rate, where warmup recovered +2.86, clipping deepens the hole by another −3.43. Tightening the threshold, which should mean more protection if this is insurance, blows up: −13.85, fifteen points below where this model lands with no stability aids at all.
+It's the warmup table inverted on every row. At the tuned rate, where warmup was a harmless no-op, clipping charges a real tax: −0.62, zero wins in five, t of −6.4. At the hot rate, where warmup recovered +2.86, clipping deepens the hole by another −3.43. Tightening the threshold, which should mean more protection if this is insurance, blows up: −13.85, fourteen points below where this model lands with no stability aids at all.
 
 ## There was nothing to clip
 
@@ -45,7 +45,7 @@ So I instrumented it: a full unclipped run at each learning rate, logging the gl
 
 ![A storm rages outside the window while the fuse box absorbs the surge and the lamp burns steady over a sleeping cat](./figure-1.jpg)
 
-That alone doesn't explain the damage, because Adam is supposed to be insensitive to uniformly rescaled gradients; the second-moment normalisation divides the scale back out. A constant 7x attenuation should cost little. Fifteen points is not little.
+That alone doesn't explain the damage, because Adam is supposed to be insensitive to uniformly rescaled gradients; the second-moment normalisation divides the scale back out. A constant 7x attenuation should cost little. Fourteen points is not little.
 
 ## The decay term doesn't get clipped
 
@@ -56,3 +56,11 @@ Cheap to test: rerun the catastrophe arm (lr 3e-3, clip 0.3) with weight decay r
 Before shipping `clip_grad_norm_`, log `total_norm` for an epoch; the clipping call returns it, so it's free. If your threshold sits above a heavy tail that engages on 0.1% of steps, you have a fuse; keep it. If it sits below your median norm, you have a global gradient rescaler that quietly re-doses any coupled regulariser. (AdamW's decoupled decay never rides the gradient, so it's immune.) And if what you wanted was protection against a hot learning rate, warmup does that job and charges nothing.
 
 Caveats: one CNN with BatchNorm, 10-epoch budget, Adam. On architectures whose gradients genuinely spike, clipping has earned its reputation. The problem is the default: a threshold copied from a world with spikes into a model that never produces one.
+
+## References
+
+- [Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour (2017)](https://arxiv.org/abs/1706.02677)
+- [Loshchilov and Hutter, Decoupled Weight Decay Regularization (2017)](https://arxiv.org/abs/1711.05101)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)
+- [PyTorch documentation, torch.nn.utils.clip_grad_norm_](https://pytorch.org/docs/stable/generated/torch.nn.utils.clip_grad_norm_.html)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)

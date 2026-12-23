@@ -84,3 +84,7 @@ I also ran the light pipeline with `pin_memory=True`, since the two flags usuall
 For Windows machines my defaults changed after this afternoon. If the transform stack is trivial, like the [windowed IMU datasets I wrote about](/posts/preparing-imu-sensor-data-for-deep-learning/) where `__getitem__` is a slice, I start at `num_workers=0` and often stay there. If transforms are genuinely expensive, I use 4–8 workers, never the core count. In every configuration with workers, `persistent_workers=True`; it was worth more than any worker-count decision in every test I ran. Short experiment scripts that run an epoch or two never reach the steady state where workers pay off.
 
 None of these numbers transfer directly to another machine. The benchmark script is thirty lines and runs in a few minutes, cheaper than one training run that spends a third of its wall-clock time respawning worker processes without you knowing. I repeated the standard advice for years before spending the afternoon that showed me where it breaks.
+
+## References
+
+- [PyTorch documentation, torch.utils.data (DataLoader, num_workers, persistent_workers)](https://pytorch.org/docs/stable/data.html)

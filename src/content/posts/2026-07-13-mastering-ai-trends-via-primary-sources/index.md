@@ -7,6 +7,7 @@ slug: "mastering-ai-trends-via-primary-sources"
 date: 2026-07-13
 author: "B1ack"
 draft: false
+noindex: true
 thumbnail: "./thumbnail.jpg"
 tags: ["artificial intelligence", "software development", "technical documentation", "research"]
 ---

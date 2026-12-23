@@ -3,10 +3,10 @@ import { getCollection } from 'astro:content';
 
 export async function GET(context) {
   const posts = (await getCollection('posts'))
-    .filter((p) => !p.data.draft)
+    .filter((p) => !p.data.draft && !p.data.noindex)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return rss({
-    title: 'Little Developer — AI Tech Blog',
+    title: 'Little Developer',
     description:
       'Measured deep learning: PyTorch performance, IMU sensor models, and deployment pitfalls, verified with real experiments on real hardware.',
     site: context.site,

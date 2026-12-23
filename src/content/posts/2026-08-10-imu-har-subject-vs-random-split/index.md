@@ -54,3 +54,7 @@ And this is what closes the loop on the split question: the random split cannot 
 Three adjustments, in order of cost. First, unchanged: split by subject, but now with a better reason, not mainly the 1.8 points but because it's the only protocol that measures the deployment question. Second, report the per-subject distribution, or at least worst-subject accuracy, next to the mean; it costs one groupby. Third, treat single-draw benchmarks with 9 test subjects as ±1.4-point measurements. Two papers claiming 95.1% and 96.3% on the same dataset with different subject draws may be reporting the same model. Full leave-one-subject-out (30 runs here, under two minutes at a few seconds per model) is the right tool when a comparison matters.
 
 The prep post's advice survives, then, but the reasoning under it got replaced. I warned about leakage and should have warned about people. On this dataset the leakage was worth 1.8 points; the gap between the luckiest and unluckiest subject was worth 26.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

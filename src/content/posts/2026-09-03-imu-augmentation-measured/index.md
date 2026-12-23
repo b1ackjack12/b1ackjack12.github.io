@@ -61,3 +61,8 @@ I think the mechanism is one I've met before. [The LOSO error analysis](/posts/h
 The worst-held-out-subject column of the first table isn't quite null. Scaling lifts it from 78.8% to 81.0%, rotation to 80.4%: small gains at exactly the place subject generalization hurts most, consistent with the idea that these transforms mimic real person-to-person variation in body mechanics and device mounting. The caveat: the scaling gain comes substantially from one split, and five splits can't certify a two-point effect on a per-subject metric. I'd call it a hypothesis worth fifty splits, not a result.
 
 So my advice for IMU work, as of this experiment: don't jitter by default. It's the one intervention here with solid evidence, and the evidence says harm. Scaling and small rotations look like cheap insurance against mounting and physiology variation that this clean lab dataset may not exercise; UCI HAR's harness is fixed to the waist and the subjects follow a script. On messier field data I'd still bet on rotation, but I'd measure first. And when the experiment structure allows pairing, pair: it found a five-sigma effect inside noise twice its size, for zero extra GPU time. The 30 training runs behind this post took 85 seconds total. Sensor models are small enough that there's no excuse for faith-based augmentation.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

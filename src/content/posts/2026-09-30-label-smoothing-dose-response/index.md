@@ -43,4 +43,10 @@ That does rescue the usual claim, at exactly one point. At 0.02 the deflation ro
 
 The 0.1 default is inherited from the Inception-v3 paper that introduced smoothing for 1000-class ImageNet, and class count is what doesn't survive the copy-paste. Smoothing 0.1 spreads its mass over the wrong classes, so on ImageNet each wrong class receives 0.0001 of target probability, while on my 10 classes each receives 0.01, a hundred times harder a squeeze on the true-class logit gap for the same number. Under that reading, my 0.02 on 10 classes and the canonical 0.1 on 1000 might be the same medicine at class-count-adjusted dosage. That's an interpretation, not a rule; this is one dataset, one model, one budget, and I haven't run the 1000-class version. The direction of the error is clear enough though: copying `label_smoothing=0.1` into a 10-class problem imports a dose tuned for a different regime.
 
-Two housekeeping notes. The [stacking recipe](/posts/stacking-the-months-wins/) gets a patch: swapping its 0.1 for 0.02 keeps the accuracy (90.11 vs 90.17 there, same within noise) and gives it the best probability profile on the curve, so its TTA averaging and any confidence gates work on honest numbers. And consistent with that post's noise finding, every smoothed arm has roughly half the baseline's seed noise (±0.12–0.16 vs ±0.25). The knob was fine; the number in it was tuned for a problem with a hundred times more classes.
+Two housekeeping notes. The [stacking recipe](/posts/stacking-the-months-wins/) gets a patch: swapping its 0.1 for 0.02 keeps the accuracy (90.11 vs 90.17 there, same within noise) and gives it the best probability profile on the curve, so its TTA averaging and any confidence gates work on honest numbers. And consistent with that post's noise finding, the three new smoothed arms have roughly half the baseline's seed noise (±0.12–0.16 vs ±0.25), though the 0.1 arm sits at ±0.34. The knob was fine; the number in it was tuned for a problem with a hundred times more classes.
+
+## References
+
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

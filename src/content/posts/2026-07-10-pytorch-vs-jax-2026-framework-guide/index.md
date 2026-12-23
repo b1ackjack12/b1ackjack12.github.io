@@ -7,6 +7,7 @@ slug: "pytorch-vs-jax-2026-framework-guide"
 date: 2026-07-10
 author: "B1ack"
 draft: false
+noindex: true
 thumbnail: "./thumbnail.jpg"
 tags: ["pytorch", "jax", "deep learning", "ai infrastructure"]
 ---

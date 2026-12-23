@@ -75,3 +75,7 @@ If the task includes static postures, keep gravity in. Feeding the raw accelerom
 The case for removing it is orientation invariance: a model that doesn't see gravity can't overfit to how a device was worn. That argument is real for tasks where the activities are all dynamic, or where devices are mounted in many orientations. On this dataset, with one waist mount and three static classes, it is worth about five points in the wrong direction. The gyro-only arm is a reminder of the same thing from the other side: 91.9 on walking classes, 64.1 on static ones, because a gyro at rest reads zero whatever the posture.
 
 Caveats. One dataset with a single waist-mounted phone, one small CNN, one training budget, and the gravity estimate is the dataset's own filter rather than one I tuned. The dynamic-class advantage of the gravity-removed input is small and I haven't checked whether it survives a different filter cutoff. I also didn't test the thing people actually worry about, which is a model trained on one mounting orientation and tested on another; keeping gravity could lose there, and this table says nothing about it.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

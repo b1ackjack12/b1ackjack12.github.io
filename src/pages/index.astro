@@ -2,33 +2,113 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import { SERIES, byDate } from '../data/series';
+import { START_HERE } from '../data/featured';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const posts = (await getCollection('posts')).filter((p) => !p.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await getCollection('posts')).filter((p) => !p.data.draft && !p.data.noindex);
+const newest = [...posts].sort(byDate).reverse();
+const href = (p) => `${base}/posts/${p.data.slug ?? p.id}/`;
+const fmt = (d) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const bySlug = Object.fromEntries(posts.map((p) => [p.data.slug ?? p.id, p]));
+const start = START_HERE.map((s) => ({ post: bySlug[s.slug], why: s.why })).filter((s) => s.post);
+const guides = newest.filter((p) => (p.data.tags || []).includes('guide'));
+const recent = newest.slice(0, 9);
+const groups = SERIES.map((s) => ({ s, posts: posts.filter((p) => p.data.series === s.slug).sort(byDate) })).filter((g) => g.posts.length > 0);
+const loose = posts.filter((p) => !p.data.series).sort(byDate);
 ---
-<Layout title="AI Tech Blog">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-4xl font-bold text-center mb-12 text-gray-900 dark:text-gray-100">Latest Posts</h1>
-    {posts.length === 0 && <p class="text-center text-gray-500 dark:text-gray-400">No posts yet.</p>}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {posts.map((post) => (
-        <article class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden flex flex-col h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
-          {post.data.thumbnail && (
-            <Image src={post.data.thumbnail} alt={post.data.title} class="w-full h-48 object-cover" width={400} height={192} />
-          )}
-          <div class="p-6 flex flex-col flex-grow">
-            <h2 class="text-xl font-semibold mb-3 text-gray-900 dark:text-gray-100">{post.data.title}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4 flex-grow">{post.data.description}</p>
-            <div class="mt-auto">
-              <time datetime={post.data.date.toISOString()} class="text-gray-500 dark:text-gray-400 text-sm block mb-3">
-                {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-              </time>
-              <div class="text-right">
-                <a href={`${base}/posts/${post.data.slug ?? post.id}/`} class="inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors duration-200 no-underline">Read More</a>
-              </div>
+<Layout
+  title="Little Developer: deep learning advice, measured on one GPU"
+  seoTitle="Little Developer: deep learning advice, measured"
+  description="Experiments on PyTorch training speed, augmentation and calibration, IMU activity recognition and ONNX deployment, run on one Windows workstation with paired seeds and published tables."
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <section class="mb-14">
+      <h1 class="text-4xl font-bold mb-5 text-gray-900 dark:text-gray-100">Deep learning advice, measured on one workstation</h1>
+      <p class="text-lg text-gray-700 dark:text-gray-300 mb-4 max-w-3xl">
+        I take a piece of advice I had been following (raise num_workers, turn on mixed precision, use CutMix,
+        remove gravity from the accelerometer) and measure what it does on my own machine: a Windows 11 box with
+        an RTX 4080 SUPER. Each post has the table of results, the code that produced it, and a paragraph on what
+        the result does not cover.
+      </p>
+      <p class="text-gray-700 dark:text-gray-300 max-w-3xl">
+        Comparisons are paired, with the same seeds or the same held-out subjects for every arm, so that a
+        half-point difference can be told apart from noise. I work on IMU sensors and image processing, which is
+        why sensor data and deployment come up so often. More on the method and the author on the
+        <a href={`${base}/about/`} class="text-blue-700 dark:text-blue-300 hover:underline">About page</a>.
+      </p>
+    </section>
+
+    {guides.length > 0 && (
+      <section class="mb-14">
+        <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-gray-100">Guides</h2>
+        <p class="text-gray-600 dark:text-gray-400 mb-6">Longer pages that collect the measurements on one practical question.</p>
+        <ul class="space-y-4">
+          {guides.map((p) => (
+            <li>
+              <a href={href(p)} class="text-lg font-semibold text-blue-700 dark:text-blue-300 hover:underline">{p.data.title}</a>
+              <p class="text-gray-600 dark:text-gray-400">{p.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="mb-14">
+      <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Start here</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {start.map(({ post, why }) => (
+          <article class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden flex flex-col h-full">
+            {post.data.thumbnail && (
+              <a href={href(post)}><Image src={post.data.thumbnail} alt={post.data.title} class="w-full h-40 object-cover" width={400} height={160} /></a>
+            )}
+            <div class="p-5 flex flex-col flex-grow">
+              <h3 class="text-lg font-semibold mb-2"><a href={href(post)} class="text-gray-900 dark:text-gray-100 hover:underline">{post.data.title}</a></h3>
+              <p class="text-gray-600 dark:text-gray-400 text-sm">{why}</p>
             </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-14">
+      <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Latest</h2>
+      <ul class="space-y-4">
+        {recent.map((p) => (
+          <li>
+            <time datetime={p.data.date.toISOString()} class="text-sm text-gray-500 dark:text-gray-400 block">{fmt(p.data.date)}</time>
+            <a href={href(p)} class="text-lg font-semibold text-blue-700 dark:text-blue-300 hover:underline">{p.data.title}</a>
+            <p class="text-gray-600 dark:text-gray-400">{p.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-gray-100">All posts, by series</h2>
+      <p class="text-gray-600 dark:text-gray-400 mb-8">Most posts continue an earlier one and reuse its harness. Each list is in reading order.</p>
+      <div class="space-y-10">
+        {groups.map(({ s, posts: ps }) => (
+          <div>
+            <h3 class="text-xl font-semibold mb-1"><a href={`${base}/series/${s.slug}/`} class="text-gray-900 dark:text-gray-100 hover:underline">{s.title}</a></h3>
+            <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">{s.tagline}</p>
+            <ol class="list-decimal pl-6 space-y-1 text-gray-800 dark:text-gray-200">
+              {ps.map((p) => (
+                <li><a href={href(p)} class="text-blue-700 dark:text-blue-300 hover:underline">{p.data.title}</a></li>
+              ))}
+            </ol>
           </div>
-        </article>
-      ))}
-    </div>
+        ))}
+        {loose.length > 0 && (
+          <div>
+            <h3 class="text-xl font-semibold mb-3 text-gray-900 dark:text-gray-100">Other posts</h3>
+            <ul class="list-disc pl-6 space-y-1">
+              {loose.map((p) => (
+                <li><a href={href(p)} class="text-blue-700 dark:text-blue-300 hover:underline">{p.data.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
   </div>
 </Layout>

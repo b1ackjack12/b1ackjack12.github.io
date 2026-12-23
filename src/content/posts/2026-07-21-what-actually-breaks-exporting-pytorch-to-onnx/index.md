@@ -115,3 +115,8 @@ For my small CNN the difference was `3.0e-08`, floating-point noise. For the FFT
 Before an exported model leaves my machine: every varying dimension is in `dynamic_axes`; the export log is checked for `TracerWarning`s and each one explained or eliminated; the model has no data-dependent Python branching, or its fixed branch is documented; output parity against PyTorch is measured on real samples at more than one batch size. If the legacy exporter rejects an operator, one try with `dynamo=True` before any rewrite.
 
 All of it came from exports that "succeeded". The conversion step deserves the same testing as the model itself, especially when the next stop is [quantization for an edge target](/posts/optimizing-deep-learning-models-for-edge-via-quantization/), where you'll want a verified fp32 ONNX baseline to compare against.
+
+## References
+
+- [PyTorch documentation, torch.onnx](https://pytorch.org/docs/stable/onnx.html)
+- [ONNX Runtime documentation](https://onnxruntime.ai/docs/)

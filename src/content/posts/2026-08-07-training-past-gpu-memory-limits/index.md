@@ -77,10 +77,16 @@ I benchmarked an effective batch of 256 three ways, and this is the table that s
 | 2 × 128 | 224 ms | 5.6 GB | 1143 img/s |
 | 4 × 64 | **210 ms** | **2.9 GB** | **1221 img/s** |
 
-Accumulation is usually described as a compromise: same effective batch, less memory, a bit slower. On this GPU it wasn't one. 4×64 used 73% less memory and ran 12% faster than the direct batch 256. The earlier tables explain it: throughput on this card peaks around batch 64 (1221 img/s) and drifts down as batches grow and memory pressure mounts, so four efficient micro-steps beat one big one.
+Accumulation is usually described as a compromise: same effective batch, less memory, a bit slower. On this GPU it wasn't one. 4×64 used 73% less memory and ran 12% faster than the direct batch 256. The earlier tables explain it: throughput on this card is highest at small batches (1221 img/s at batch 64, 1285 at batch 32) and drifts down as batches grow and memory pressure mounts, so four efficient micro-steps beat one big one.
 
 One caveat, again about batch norm: with accumulation, BN computes statistics per micro-batch of 64, not per 256, so this isn't bit-for-bit equivalent to the direct run for BN models (norm-free and layer-norm architectures don't care). Whether that matters for final accuracy I haven't measured; what I measured is speed and memory. And remember to divide the loss by the accumulation count, or you've silently multiplied your learning rate.
 
 ## The order I'd pull these levers
 
-Watch peak memory against physical VRAM; on Windows, consider disabling sysmem fallback so failure stays loud. When a batch doesn't fit, reach for accumulation first: it's five lines, and here it cost nothing. Reach for checkpointing when even the micro-batch is too big, and budget its real price, about a quarter of your throughput for 40% of your memory. And treat "bigger batch = better utilization" as a claim about someone else's GPU until your own throughput table says so. Mine says the sweet spot is batch 64, and I'd have kept scaling past it on faith.
+Watch peak memory against physical VRAM; on Windows, consider disabling sysmem fallback so failure stays loud. When a batch doesn't fit, reach for accumulation first: it's five lines, and here it cost nothing. Reach for checkpointing when even the micro-batch is too big, and budget its real price, about a quarter of your throughput for 40% of your memory. And treat "bigger batch = better utilization" as a claim about someone else's GPU until your own throughput table says so. Mine says the sweet spot is batch 64 or below, and I'd have kept scaling past it on faith.
+
+## References
+
+- [PyTorch documentation, Automatic Mixed Precision (torch.amp)](https://pytorch.org/docs/stable/amp.html)
+- [PyTorch documentation, torch.utils.checkpoint](https://pytorch.org/docs/stable/checkpoint.html)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

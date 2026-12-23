@@ -5,9 +5,9 @@ import '../styles/global.css';
 interface Props {
   title: string; description?: string; image?: string;
   seoTitle?: string; seoDescription?: string;
-  article?: boolean; tags?: string[]; date?: Date; author?: string;
+  article?: boolean; tags?: string[]; date?: Date; author?: string; noindex?: boolean;
 }
-const { title, description = '', image, article = false, tags = [], date, author = 'Editorial', seoTitle, seoDescription } = Astro.props;
+const { title, description = '', image, article = false, tags = [], date, author = 'Editorial', seoTitle, seoDescription, noindex = false } = Astro.props;
 // Search-facing strings: short variants when the post provides them, otherwise the display ones.
 const headTitle = seoTitle || title;
 const headDescription = seoDescription || description;
@@ -29,6 +29,7 @@ const jsonLd = article ? {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={headDescription} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={headDescription} />

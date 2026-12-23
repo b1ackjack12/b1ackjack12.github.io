@@ -4,8 +4,9 @@ import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import { SERIES_BY_SLUG, byDate } from '../../data/series';
 export async function getStaticPaths() {
-  const posts = (await getCollection('posts')).filter((p) => !p.data.draft);
-  return posts.map((p) => ({ params: { slug: p.data.slug ?? p.id }, props: { post: p, all: posts } }));
+  const drafts = (await getCollection("posts")).filter((p) => !p.data.draft);
+  const posts = drafts.filter((p) => !p.data.noindex);
+  return drafts.map((p) => ({ params: { slug: p.data.slug ?? p.id }, props: { post: p, all: posts } }));
 }
 const { post, all } = Astro.props;
 const { Content } = await render(post);
@@ -37,7 +38,7 @@ const related = all
   .slice(0, 3)
   .map((r) => r.p);
 ---
-<Layout title={post.data.title} description={post.data.description} seoTitle={post.data.seoTitle} seoDescription={post.data.seoDescription} image={post.data.thumbnail?.src} article={true} tags={post.data.tags} date={post.data.date} author={post.data.author}>
+<Layout title={post.data.title} description={post.data.description} seoTitle={post.data.seoTitle} seoDescription={post.data.seoDescription} image={post.data.thumbnail?.src} article={true} noindex={post.data.noindex} tags={post.data.tags} date={post.data.date} author={post.data.author}>
   <article class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
     {post.data.thumbnail && <Image src={post.data.thumbnail} alt={post.data.title} class="w-full rounded-lg mb-8" />}
     <h1 class="text-4xl font-bold mb-4 text-gray-900 dark:text-gray-100">{post.data.title}</h1>

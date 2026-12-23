@@ -48,3 +48,7 @@ The mechanism is the one the [sampling-rate post](/posts/imu-sampling-rate-measu
 The budget translation is blunt. Recording sessions are the cheap part of a study and recruitment is the expensive part, so the temptation is always to stretch sessions and trim headcount. This table prices that: trading 11 people for longer recordings from 10 costs more accuracy than deleting half of all your data. If the choice is 10 people for two hours or 21 people for one, it isn't close. If you have to trim a dataset, cut hours per person, not people.
 
 Caveats: one dataset (30 subjects, lab conditions, one device position), one small CNN, and a subject pool capped at 21. I can't tell you where the subject curve itself saturates, because UCI HAR ran out of people before the model did. Which is, I suppose, the finding restated.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

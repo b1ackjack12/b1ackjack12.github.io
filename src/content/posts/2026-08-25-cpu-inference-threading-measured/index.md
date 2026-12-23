@@ -77,3 +77,10 @@ For edge work the single-threaded configuration also has the smallest and most p
 For a single interactive stream on a big model: threads = physical cores, and stop there. Logical cores bought 0.1 ms of median and 4 ms of p99 here. For small models: 2–4 threads, and the tail gets worse past that. For anything serving concurrent requests: one thread per session, one session per physical core, and take the 1.7x. Intra-op parallelism is a latency tool, not a throughput tool.
 
 A few caveats: one CPU (8-core Zen 4), onnxruntime 1.20, batch 1, models from earlier posts. The ratios will move on your hardware. But "default = all cores" was chosen for a benchmark that isn't your workload. The sweep takes fifteen minutes, and mine paid off seventy percent.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [ONNX Runtime documentation, Thread management](https://onnxruntime.ai/docs/performance/tune-performance/threading.html)
+- [ONNX Runtime documentation](https://onnxruntime.ai/docs/)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)

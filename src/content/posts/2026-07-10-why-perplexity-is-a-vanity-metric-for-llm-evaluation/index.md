@@ -7,6 +7,7 @@ slug: "why-perplexity-is-a-vanity-metric-for-llm-evaluation"
 date: 2026-07-10
 author: "B1ack"
 draft: false
+noindex: true
 keyword: "AI Engineering"
 thumbnail: "./thumbnail.jpg"
 tags: ["llm", "ai-engineering", "rag", "evaluation", "machine-learning"]

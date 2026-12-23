@@ -57,3 +57,10 @@ The accuracy column is flat. All three doses beat the baseline at 40 epochs, by 
 So the dial trades two things. The accuracy gain is cheap and saturates immediately. The occlusion robustness is linear in dose, and the confidence tax is linear in dose too, as the price of the robustness rather than the accuracy. If you want a model that is accurate and calibrated on clean inputs, train at p = 0.25: full accuracy win, native ECE under 2, no post-hoc repair. If you want a model that handles occluded inputs honestly, train at p = 1 and [temperature-scale it for clean use](/posts/cutmix-temperature-tax/). The shipping default of p = 0.5 is the compromise I'd pick from this table too, though its calibration is the least seed-stable of the four.
 
 What I didn't test: other datasets, other models, budgets other than 40 epochs, box distributions other than the sampler's own. Three doses of one augmentation, five seeds. The confidence tax is proportional to dose at a pass-through near forty percent, the accuracy gain is not proportional to dose, and the occlusion skill is. Next I want to know whether the pass-through rate belongs to the architecture or to the data; the same four doses on the [IMU classifier](/posts/har-augmentation-fifty-splits/) would say which.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

@@ -55,6 +55,13 @@ On the hole probe the roles reverse. Cutout gets 84.9% accuracy on images with 3
 
 ## The accuracy loss that budget didn't fix
 
-At 10 epochs matched Cutout lost 4.40 points; at 40 it loses 0.43, a tenth of the damage, but still a loss in five of five seeds while CutMix, with the identical hole, gains 0.35. The gap between them is 0.77 points (t = −6.3), which is what the soft label is worth at this budget, up from 1.31 at the short one. The hole on its own never crossed zero. Whether it would at 80 epochs is the natural follow-up and I'd guess not: the damage shrank by a factor of ten across a factor of four in budget, and the [CutMix tax plateaued](/posts/cutmix-80-epoch-tax-plateau/) over the same stretch, so the next doubling has less to work with.
+At 10 epochs matched Cutout lost 4.40 points; at 40 it loses 0.43, a tenth of the damage, but still a loss in five of five seeds while CutMix, with the identical hole, gains 0.35. The gap between them is 0.77 points (t = −6.3), which is what the soft label is worth at this budget, down from 1.31 at the short one. The hole on its own never crossed zero. Whether it would at 80 epochs is the natural follow-up and I'd guess not: the damage shrank by a factor of ten across a factor of four in budget, and the [CutMix tax plateaued](/posts/cutmix-80-epoch-tax-plateau/) over the same stretch, so the next doubling has less to work with.
 
 Caveats: one dataset, one small model, one budget, one hole distribution, five seeds, two probes drawn from the sampler's own boxes. What I'd keep: the hole carries a confidence tax of its own, a quarter of CutMix's, and spends it on removing over-confidence; the soft label owns the other three quarters and the crossing of the honest line; a hard-label hole teaches a usable fraction of patch obedience; on real holes Cutout is the only one of the three that is both right and sure; and the hole without its label loses accuracy at every budget I've measured, which four times the training did not change.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [DeVries and Taylor, Improved Regularization of Convolutional Neural Networks with Cutout (2017)](https://arxiv.org/abs/1708.04552)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

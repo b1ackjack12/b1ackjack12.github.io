@@ -59,3 +59,7 @@ Put this table next to the window-length one and the contrast is the real lesson
 If you're shipping an IMU model, sweep the sample rate downward before you shrink anything else. The [CPU serving post](/posts/cpu-vs-gpu-serving-crossover/) already had this model class at 66 microseconds per inference at batch 1; a 4x shorter input only widens that margin, and the sensor (the actual battery cost on a wearable) does 4x less work. Just don't skip the low-pass filter. It's one `scipy.signal.decimate` call at training time and a small IIR on-device.
 
 Caveats: one dataset whose signals were already cleanly filtered at capture, one small CNN, subjects walking in a lab. A noisier consumer IMU may move the cliff, which is an argument for running this cheap sweep on your own data rather than trusting 50 Hz.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

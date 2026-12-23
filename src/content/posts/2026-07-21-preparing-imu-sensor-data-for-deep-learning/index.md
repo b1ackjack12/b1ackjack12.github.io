@@ -92,3 +92,7 @@ If you augment, augment in ways the physics allows. Random rotations of the sens
 ## The short version
 
 Print your units. Trust timestamps, not sample counts. Decide what to do with gravity instead of inheriting a default. Cut windows after splitting, and normalize with training statistics only. None of it shows up in the model diagram, but in my experience it moves accuracy on new devices and new users far more than a fancier architecture does.
+
+## References
+
+- [PyTorch documentation](https://pytorch.org/docs/stable/index.html)

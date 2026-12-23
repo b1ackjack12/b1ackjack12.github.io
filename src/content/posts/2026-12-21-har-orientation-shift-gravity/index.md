@@ -72,3 +72,7 @@ If the device is mounted the same way in training and in use, keep gravity; that
 If the mounting can be anything, including a quarter turn, this table says none of these models is good enough, and the honest answer is training data recorded at those orientations, or augmentation that covers the full range, which I haven't tested.
 
 Caveats. One dataset with one waist-mounted phone, one small CNN, one budget. The test rotation uses a random axis per window, which is a stronger shift than a device that only tilts in one plane. I augmented at ±30 degrees only; a wider range would presumably move the 90-degree column and might cost something at 0 degrees, and that is the next thing to sweep. The rotation here is applied to the raw signals before standardisation, which differs from the September rotation post, where it was applied after, so the two posts' augmentation arms are not the same experiment.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

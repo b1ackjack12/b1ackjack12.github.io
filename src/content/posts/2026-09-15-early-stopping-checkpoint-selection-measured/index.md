@@ -52,3 +52,9 @@ The selection's −0.035 is a rounding error. The real cost is one comparison aw
 A few caveats, because early stopping isn't a bad idea in general. It earns its keep when the test curve actually turns: long trainings that overfit, noisy labels, small datasets with big models, constant learning rates, fine-tuning runs that degrade after epoch two. It also has a second job this experiment didn't price: stopping saves compute when the curve plateaus early. And at 10 epochs there was never much room to stop early in the first place; the regime where val-based stopping shines is exactly the regime my schedule avoids.
 
 The thing to remember is that the procedure and the schedule have to match. A cosine schedule annealed to zero already encodes "train exactly this long, end at the bottom of the curve". Adding best-val selection on top buys nothing, risks a noise-driven wrong pick (2 of my 15 runs), and if you fund the validation set out of training data, charges close to a full point for the privilege. I've retired the 45k/5k split for short annealed runs. The whole 50k trains, the last checkpoint ships, and the noise floor from the [EMA post](/posts/ema-weights-measured/) says what that decision is worth: +0.86, every time, for free.
+
+## References
+
+- [Loshchilov and Hutter, SGDR: Stochastic Gradient Descent with Warm Restarts (2016)](https://arxiv.org/abs/1608.03983)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

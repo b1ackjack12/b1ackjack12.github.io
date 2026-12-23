@@ -50,3 +50,10 @@ The extra came from label smoothing: +0.41 on Adam, three times the +0.14 it ear
 One more column worth reading: the seed noise shrank as the stack grew, ±0.23 for the baseline, ±0.18 with smoothing, ±0.12 with EMA on top. Each addition made runs more repeatable, not just better, on top of what the [schedule already does for noise](/posts/lr-schedule-face-off/). And zooming out: this recipe's ancestor, the untuned SGD baseline that started the [seed-noise investigation](/posts/seed-noise-vs-real-improvements/), scored 87.86. The full stack scores 90.77. That's +2.9 points on the identical architecture, data and epoch budget, assembled from effects small enough that most would have been invisible without paired statistics, and none of it needed a new model, a longer schedule, or more data.
 
 Caveats: one dataset, one small model, one short budget, and additivity verified only for this combination. A different set of tricks could interfere where these cooperated. If you're assembling a recipe from published effect sizes, budget for the stacking test; mine cost 26 minutes.
+
+## References
+
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

@@ -72,3 +72,11 @@ So if you run [short windows](/posts/har-window-length-measured/) to cut latency
 Caveats: one sensor dataset, one small model, one training budget, two doses of one augmentation, four centre crops of one window, fifty subject splits with their usual spread. I didn't try other crop positions or other sampling rates, and the gait-cycle explanation is an interpretation, not something this table proves.
 
 Two things I want to check next. On the signal side, a 16-sample window (0.32 seconds) should pass through more than thirty percent if the redundancy story is right. On the image side, tiling a CIFAR image 2×2 into a 64×64 mosaic gives the ResNet a duplicate of every patch, and its pass-through should fall from 39% toward the IMU model's range. The first is a three-second run per model; the second is an afternoon of GPU.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

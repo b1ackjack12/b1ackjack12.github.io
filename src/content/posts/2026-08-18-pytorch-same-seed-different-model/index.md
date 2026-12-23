@@ -70,3 +70,11 @@ Sixteen percent. Some of that isn't even determinism proper, since it includes g
 ## When I turn it on
 
 My default stays fast and nondeterministic, because 16% of training throughput is real and ordinary training doesn't need bit-exactness. The flag goes on for any debugging session that compares two runs, for numerics-sensitive refactors where I want certainty that outputs didn't change, and for small-effect experiments where the noise floor would otherwise eat the result. In those cases 16% is cheap, and unlike the seed ritual it actually buys what it claims to.
+
+## References
+
+- [PyTorch documentation, CUDA semantics (TF32, cuDNN settings)](https://pytorch.org/docs/stable/notes/cuda.html)
+- [PyTorch documentation, Reproducibility](https://pytorch.org/docs/stable/notes/randomness.html)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

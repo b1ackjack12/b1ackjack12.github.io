@@ -56,3 +56,8 @@ For deployment, a sensitivity analysis is worth the time. Quantize one layer at 
 ## Conclusion
 
 Quantization isn't one-size-fits-all; it's a design choice balanced against the edge hardware you're targeting. PTQ gets you a deployable model fast and QAT gets you the accuracy back when PTQ isn't enough. Whatever you pick, read the hardware vendor's documentation first, because the layout, bit-width and symmetry it supports decide what your strategy can be.
+
+## References
+
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [ONNX Runtime documentation, Quantize ONNX models](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)

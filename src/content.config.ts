@@ -19,6 +19,8 @@ const posts = defineCollection({
     thumbnail: image().optional(),
     tags: z.array(z.string()).optional().default([]),
     draft: z.boolean().optional().default(false),
+    // Kept reachable through existing links but left out of listings, the sitemap and search indexes.
+    noindex: z.boolean().optional().default(false),
   }),
 });
 

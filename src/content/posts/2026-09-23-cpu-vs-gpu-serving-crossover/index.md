@@ -53,3 +53,10 @@ The same HAR model that beat the GPU at batch 1 loses at batch 16 and loses 8.8x
 So the deployment question is about your traffic, not your model. Online serving of single sensor windows, one prediction per device per moment, is a batch-1 workload, and for my HAR model the right hardware is the CPU it's already on: faster, simpler, no CUDA driver in the container, no GPU on the bill. Offline scoring, backfills, anything where requests can pool for a few milliseconds, is a batched workload, and there the GPU is worth 9–62x even for tiny models. The [threading post's](/posts/cpu-inference-threading-measured/) results compose with this: single-threaded CPU sessions for batch 1, dynamic batching onto a GPU for throughput. The worst configuration is a big model on CPU (ResNet50 at batch 128: 1.7 seconds per batch) or a tiny model on GPU, each paying for the other's hardware.
 
 Caveats: one desktop CPU, one consumer GPU, PyTorch eager fp16 rather than TensorRT. A serving-optimized runtime would lower the GPU floor somewhat, but not remove it, and my smallest model sits well under it.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [ONNX Runtime documentation, Thread management](https://onnxruntime.ai/docs/performance/tune-performance/threading.html)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

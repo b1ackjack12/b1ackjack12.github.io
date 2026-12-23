@@ -113,3 +113,11 @@ This is the measured version of the argument in the [edge deployment post](/post
 Build an `InferenceSession` the moment the quantized file exists. If dynamic quantization refuses to load a conv model, it's the `QInt8`/`ConvInteger` problem, not your model. Use static quantization for conv nets and keep dynamic for matmul-heavy models. Run `quant_pre_process`, and make the calibration reader feed exactly what inference feeds. Judge the result by task metrics and argmax agreement, not by logit differences. And measure latency on the target, because the desktop numbers don't answer the question you actually have.
 
 Total time from fp32 ONNX to a verified int8 model was under an hour, most of it spent on the `ConvInteger` surprise.
+
+## References
+
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [PyTorch documentation, torch.onnx](https://pytorch.org/docs/stable/onnx.html)
+- [ONNX Runtime documentation, Quantize ONNX models](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+- [ONNX Runtime documentation](https://onnxruntime.ai/docs/)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)

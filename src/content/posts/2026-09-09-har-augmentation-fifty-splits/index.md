@@ -59,3 +59,7 @@ One more small embarrassment: the five-split baseline read 94.45%; the fifty-spl
 So the IMU augmentation policy I'm using now: rotation ±15° on, scaling optional, jitter off. The physical story is satisfying (rotation simulates the variation subject splits expose, differences in device mounting and body geometry), but it only earned belief after the statistics did.
 
 At three seconds per training run, the fifty-split experiment costs less than a coffee break, and it reversed the practical conclusion of its five-split predecessor. For small models, and sensor models are almost all small, the barrier to real statistics isn't compute. It's remembering to run the bigger experiment, because the cheap one can be confidently wrong, not just imprecise.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

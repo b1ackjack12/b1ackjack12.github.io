@@ -62,3 +62,11 @@ If that's right the drift should accelerate rather than level off. It did: +4.3 
 So my [earlier framing](/posts/cutmix-measured/) needs a caveat. "You can write down your mean confidence before training" is true at budgets where the model is still underfitting the augmentation. Once CutMix starts paying for itself in accuracy, confidence is back to being a training outcome. If you need honest probabilities from a long-schedule CutMix model, [one fitted temperature](/posts/temperature-scaling-measured/) afterwards is still the tool, and it has less to undo at 40 epochs than at 10.
 
 A few caveats. One dataset, one small model, one optimizer recipe, one augmentation at one dose, and three budgets that stop at 40. The sign flip is a 4/5 near-null, not a measured win, and the 80-epoch point where I'd expect a real one is unrun. The baseline's own confidence trend (92.5 → 95.5 → 96.7 on accuracy that moved three points) is a small finding of its own, consistent with the [label smoothing series](/posts/label-smoothing-dose-response/): the longer this recipe trains, the more overconfident it gets. What I'd defend: the deficit roughly halves per doubling of budget until parity, and the obedience theory is exact while the model underfits and erodes as it fits.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [Zhang et al., mixup: Beyond Empirical Risk Minimization (2017)](https://arxiv.org/abs/1710.09412)
+- [DeVries and Taylor, Improved Regularization of Convolutional Neural Networks with Cutout (2017)](https://arxiv.org/abs/1708.04552)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [Loshchilov and Hutter, SGDR: Stochastic Gradient Descent with Warm Restarts (2016)](https://arxiv.org/abs/1608.03983)

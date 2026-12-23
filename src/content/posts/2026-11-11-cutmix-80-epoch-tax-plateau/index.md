@@ -56,3 +56,9 @@ The shape of the floor: at 80 epochs the CutMix model delivers a clean-image con
 A floor that budget can't lower points at the one thing I haven't varied: the dose, meaning the probability that a training batch gets patched at all. Always-on CutMix trains on a patched image with a soft label every single step. It never sees an unpatched image paired with a hard label; the closest it comes is the few percent of boxes small enough to request a target above 95, and on exactly those images it delivers 82. A model whose every training target is a mixture has no example of what full certainty looks like. Ten more runs can check that. At CutMix probability 0.5, half the batches clean with hard labels and half patched, the clean-image gap at 40 epochs should collapse to a few points, and the per-bin deficit on patched inputs should narrow with it. If the gap stays near ten at half dose, I'll need a third story. Either way the ten-point number is not going to be trained away, and the [temperature post's](/posts/cutmix-temperature-tax/) advice stands: on clean inputs one temperature refunds it in full, on patched inputs nothing does.
 
 What I didn't test: other datasets, other models, other doses, anything past 80 epochs, or a probe built from anything but CutMix's own box sampler. Five paired seeds. What I'd keep: budget buys CutMix its accuracy win and its per-example obedience, and it does not buy back the confidence, which plateaus around ten points under the baseline by 40 epochs and looks like a ceiling set by what the labels ever asked for.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

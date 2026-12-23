@@ -71,3 +71,10 @@ My default after this: bf16 for training on hardware that supports it well (Ampe
 ## One small thing on the way out
 
 The `GradScaler` line in my first draft used the spelling every old tutorial uses, `torch.cuda.amp.GradScaler()`, and PyTorch 2.6 answered with a deprecation warning pointing to `torch.amp.GradScaler("cuda")`. Trivial to fix. The numbers in this post will age the same way; the script is thirty lines and takes two minutes to rerun.
+
+## References
+
+- [PyTorch documentation, Automatic Mixed Precision (torch.amp)](https://pytorch.org/docs/stable/amp.html)
+- [PyTorch documentation, CUDA semantics (TF32, cuDNN settings)](https://pytorch.org/docs/stable/notes/cuda.html)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

@@ -80,3 +80,9 @@ That leaves a few options. You can accept per-batch parameters; across an epoch 
 ## What I do with this
 
 For my own work the decision splits by workload. The [windowed IMU datasets](/posts/preparing-imu-sensor-data-for-deep-learning/) don't touch any of this; their `__getitem__` is a slice and zero workers is still the answer. For image training on this Windows box, batched GPU augmentation is now my default for any experiment where augmentation diversity isn't the thing being studied. At 0.16 seconds an epoch the data pipeline has stopped being a line item. For accuracy-critical runs I either pay the CPU worker cost knowingly or accept batch-granular randomness knowingly. The 13x speedup was advertised; the shared random draw was not. Three posts measuring the same pipeline, and each time the headline number was real and the catch wasn't in the documentation.
+
+## References
+
+- [PyTorch documentation, torch.utils.data (DataLoader, num_workers, persistent_workers)](https://pytorch.org/docs/stable/data.html)
+- [torchvision documentation, Transforming and augmenting images](https://pytorch.org/vision/stable/transforms.html)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

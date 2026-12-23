@@ -55,3 +55,9 @@ One epoch of linear ramp means the model spends ~10% of its budget below full le
 For the config file, two branches. If you tune your learning rate, and [one knob's worth of tuning](/posts/training-knob-effect-sizes/) is the highest-paying thing I've measured, warmup is a no-op you can keep or drop. If you can't tune (new dataset, inherited recipe, budget for exactly one run), warmup is the cheapest robustness you can buy: it flattened a 3x learning-rate error into a rounding error for zero cost at the correct setting. I suspect that's also why transformers "need" it; their recipes run closer to the stability cliff by design.
 
 Caveats: one CNN, one dataset, 10-epoch budget, Adam only. I measured warmup rescuing a hot rate, not enabling rates above the tuned optimum. It caught a falling model; I have no evidence it lifts a healthy one.
+
+## References
+
+- [Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour (2017)](https://arxiv.org/abs/1706.02677)
+- [Loshchilov and Hutter, SGDR: Stochastic Gradient Descent with Warm Restarts (2016)](https://arxiv.org/abs/1608.03983)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)

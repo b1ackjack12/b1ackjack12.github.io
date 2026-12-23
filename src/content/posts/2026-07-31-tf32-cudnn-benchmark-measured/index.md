@@ -68,3 +68,9 @@ Stacked together on this workload: all flags off, 21.40 ms; everything on, 17.61
 `set_float32_matmul_precision("high")` goes in by default for training, and gets flipped to `"highest"` the moment I'm chasing a numerical discrepancy; it's one line, and [I've already been burned](/posts/quantizing-onnx-models-in-practice/) by assuming precision changes are free. `cudnn.benchmark` goes in only for fixed-shape training, without expectations, because on this hardware it's a 3% flag with a 130-millisecond-per-shape cost. And `cudnn.allow_tf32` I leave alone but now know about, which was the part that was missing.
 
 A caveat: this is one GPU, one PyTorch build, one architecture. The checklists aren't wrong so much as out of date for this hardware. Checking took one afternoon.
+
+## References
+
+- [PyTorch documentation, CUDA semantics (TF32, cuDNN settings)](https://pytorch.org/docs/stable/notes/cuda.html)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

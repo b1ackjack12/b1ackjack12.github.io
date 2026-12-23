@@ -61,3 +61,11 @@ This is the real finding of the week, and I found it by accident in a control co
 For EMA: set the decay so the averaging window 1/(1−d) is a small fraction of your total steps and sits inside the annealed tail. For my 3,900-step runs that's 0.99; for a 450k-step ImageNet run 0.999 or slower is right. On a short cosine schedule, expect the payoff to be cosmetic; on constant LR, or if you evaluate mid-training, EMA is doing real work. And if you copy a decay out of a famous repo, look up how many steps that repo trains for first.
 
 For experiments: within-run pairing generalizes and it's very powerful. Detecting this +0.08 effect unpaired, even against the good noise floor, would need roughly seventy seeds per arm; paired, fifteen runs were enough, and they were runs I was already doing. The usual limits apply: one model, one dataset, 10-epoch schedules, and EMA's reputation was earned on runs a hundred times longer, which is exactly the point.
+
+## References
+
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [Loshchilov and Hutter, SGDR: Stochastic Gradient Descent with Warm Restarts (2016)](https://arxiv.org/abs/1608.03983)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

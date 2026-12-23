@@ -50,3 +50,11 @@ Plain Adam beat AdamW. The current reflex says always use AdamW, since decoupled
 The screening flattered the winner. Adam's screening run scored 90.02; the identical config and seed in the finals scored 89.70. Same seed, same code, same GPU, a 0.32 gap, which is [the GPU non-determinism I measured in July](/posts/pytorch-same-seed-different-model/). One-seed screening numbers are for choosing configs, not for reporting them. Quoting the screen would have made a third of Adam's margin floating-point noise.
 
 A few caveats. One dataset, one small model, one short budget; flip any of those and the ranking may flip with it. The optimizer is a hyperparameter, and I should have swept it like one.
+
+## References
+
+- [Loshchilov and Hutter, Decoupled Weight Decay Regularization (2017)](https://arxiv.org/abs/1711.05101)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)
+- [PyTorch documentation, Reproducibility](https://pytorch.org/docs/stable/notes/randomness.html)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

@@ -50,3 +50,10 @@ Confidence dropped from 91.4 to 82.1 on models that are 89% accurate. Smoothing 
 Whether that trade is good depends on what consumes the outputs. If your model feeds an argmax, smoothing is pure profit here: +0.2 to +0.4 accuracy, and the mangled probabilities cost nothing. But the moment anything downstream reads the numbers (confidence thresholds that route uncertain cases to humans, risk-weighted decisions, [probability-averaging ensembles like TTA](/posts/test-time-augmentation-measured/), alarms on confidence drift), you've swapped a well-calibrated 89% model for an 89 that reports 82, and every threshold downstream is off by seven points in the conservative direction. A confidence gate at 0.9 that used to pass most correct predictions would now reject most of them.
 
 Caveats: one dataset, one smoothing dose (0.1; a smaller dose should overshoot less, and a dose sweep is the obvious next step), 10-epoch budgets where baseline overconfidence is mild. The accuracy gain is advertised and the probability deflation is not, so temperature scaling on a validation set, or at least knowing your model now lowballs itself, belongs in the same commit that adds `label_smoothing=0.1`.
+
+## References
+
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

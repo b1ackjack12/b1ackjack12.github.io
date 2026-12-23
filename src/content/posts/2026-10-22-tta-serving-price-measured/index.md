@@ -67,3 +67,8 @@ Caveats: one GPU (RTX 4080 SUPER), fp32, one small model with tiny images. Bigge
 ---
 
 **P.S. (2026-10-27).** Two more questions came in after this went up: does anything change past batch 512, and does the picture hold for other layer configs? I ran both. Past 512 it's boring. Per-image cost pins at ~49 µs from 512 all the way through 4096, with sequential and concat both sitting at exactly 2.0x. The layer configs were the interesting part. Stock ResNet-18 (7×7 stride-2 stem plus maxpool, which shrinks activations much earlier than my CIFAR stem) keeps its discount much longer: at batch 512 concat was still only 1.65x against sequential's 2.2x, and full price didn't arrive until around 1024. ResNet-50 went the other way, discount mostly gone by 512, though batch 32 still rode at 1.17x. So what matters is where your card saturates; the architecture just moves that line, heavier activations left and lighter ones right.
+
+## References
+
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

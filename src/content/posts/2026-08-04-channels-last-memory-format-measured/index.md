@@ -83,3 +83,10 @@ Second, `.view()` on a channels-last tensor can refuse outright: `RuntimeError: 
 ## Where this leaves the checklist
 
 For my own training runs: bf16 + channels_last is now the default. It stacked another 1.2–1.4x on top of autocast and it avoids both the fp16 scaler machinery and whatever kernel problem fp16 NHWC hits here. `channels_last` in fp32 stays off. And fp16 + channels_last, the combination every tensor-core guide leads with, goes in the same bin as `cudnn.benchmark` from the [earlier post](/posts/tf32-cudnn-benchmark-measured/): advice that was presumably true on the hardware it was written on, and that nobody re-checked. Four flags in, the pattern is consistent: the older and more canonical the performance advice, the more it needs timing on your actual stack first.
+
+## References
+
+- [PyTorch documentation, Automatic Mixed Precision (torch.amp)](https://pytorch.org/docs/stable/amp.html)
+- [PyTorch tutorial, Channels Last Memory Format](https://pytorch.org/tutorials/intermediate/memory_format_tutorial.html)
+- [PyTorch documentation, CUDA semantics (TF32, cuDNN settings)](https://pytorch.org/docs/stable/notes/cuda.html)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

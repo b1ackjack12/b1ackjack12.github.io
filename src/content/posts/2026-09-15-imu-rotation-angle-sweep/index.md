@@ -55,3 +55,7 @@ The updated recipe: rotation ±30° for this class of task, with ±15°–45° a
 ## The same mistake, third time
 
 This is the third time I've caught the same thing in a different place: a rule with a plausible mechanism standing in for a measurement. The linear scaling rule had beautiful reasoning and lost 28 points; my seed-noise "law of nature" was [a configuration artifact](/posts/ema-weights-measured/); and now my own gravity argument, about my own domain, in a post explicitly about measuring things, turned out to be a boundary I invented. The more domain expertise the author has, the more convincing the untested claim sounds. The sweep that corrected it cost seventeen minutes. The usual limits: one dataset, clean lab mounting, one model family. Next time I write a confident physical argument in an implementation note, it comes with a t-statistic or it doesn't go in.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)

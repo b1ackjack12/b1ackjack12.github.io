@@ -12,7 +12,7 @@ thumbnail: "./thumbnail.jpg"
 tags: ["image-processing", "deployment", "opencv", "deep-learning", "debugging"]
 ---
 
-The deployment posts so far have checked the model: [export parity to 4.3e-06](/posts/har-model-to-int8-onnx/), [quantization loss measured at 0.13 points](/posts/quantizing-onnx-models-in-practice/). But between the verified artifact and the camera sits a stage nobody parity-checks: preprocessing, usually rewritten from Python and PIL into C++ and OpenCV for serving. Every image engineer I know, myself included, has shipped at least one bug across that rewrite. What I'd never seen is a table of what each classic mistake costs, so I built one.
+The deployment posts so far have checked the model: [export parity to 4.3e-06](/posts/har-model-to-int8-onnx/), [quantization loss measured at 0.13 points](/posts/har-model-to-int8-onnx/). But between the verified artifact and the camera sits a stage nobody parity-checks: preprocessing, usually rewritten from Python and PIL into C++ and OpenCV for serving. Every image engineer I know, myself included, has shipped at least one bug across that rewrite. What I'd never seen is a table of what each classic mistake costs, so I built one.
 
 The setup: a small CNN trained on CIFAR-10 to 89.51% test accuracy (15 epochs, 36 seconds) with an ordinary pipeline: RGB, divide by 255, normalize with the dataset's mean and std. Then I evaluated the same frozen model through nine broken variants of that pipeline, each a bug I have written or debugged in real code. No retraining, no exceptions. Every variant produces valid tensors; only the numbers change.
 
@@ -71,3 +71,8 @@ No unit test on the model catches any of this, and no type system does either, b
 The cheap version has been standard practice in signal processing labs forever: golden samples. Freeze a handful of raw input images at training time, record the training pipeline's final logits for them, and make the serving stack, whatever language it's in, reproduce those logits within tolerance as a startup or CI check. Ten images and an `allclose` catch every row of the table, including the half-point one, because the check compares pipelines end to end. It's twenty lines, and it would have saved me from every preprocessing bug I've shipped.
 
 So far in the deployment series: the export can be verified to 1e-6, the quantizer costs a tenth of a point, and the resize-and-normalize glue code around them can cost anything from half a point to the whole model. That's where I'd spend the testing effort.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

@@ -42,8 +42,14 @@ The spread from worst to best is 5.7 points, the largest effect I've measured in
 
 ## The schedule was setting my noise floor
 
-The std column matters more than the accuracy column. Constant LR doesn't just land 5.7 points lower; it lands with ±1.85 seed noise, eight to eleven times the annealed schedules'. With the learning rate still at 0.05 on the final epoch, the weights never settle into a minimum; they keep moving around it, and where they are when the budget runs out is a per-seed lottery. Annealing to zero parks every run at the bottom of its basin and compresses the lottery to ±0.2.
+The std column matters more than the accuracy column. Constant LR doesn't just land 5.7 points lower; it lands with ±1.85 seed noise, six to twelve times the annealed schedules'. With the learning rate still at 0.05 on the final epoch, the weights never settle into a minimum; they keep moving around it, and where they are when the budget runs out is a per-seed lottery. Annealing to zero parks every run at the bottom of its basin and compresses the lottery to ±0.2.
 
 This explains the result that [surprised me most in the EMA post](/posts/ema-weights-measured/): halving the learning rate cut seed noise 7x. I read that as an LR effect, but it was a convergence effect; the schedule is what settles the endpoint. Every paired t-test I've run, every ±0.15 noise floor that made +0.3 effects detectable, was subsidized by that one line of cosine. It also fits [the early-stopping post](/posts/early-stopping-checkpoint-selection-measured/): the last epoch was the best epoch in 15 of 15 runs because the schedule anneals. Under constant LR I'd expect checkpoint selection to matter again.
 
 So the audit of my two unexamined defaults ends split. The optimizer reflex was wrong by 0.71 points. The schedule reflex was right, and now I know why: not the cosine shape (worth 0.3), but the decay it guarantees (worth 5.4) and the reproducibility that comes with it. Caveats: one model, one dataset, 10 epochs. Longer budgets should shrink the constant-LR gap, and warmup, which this sweep didn't need at batch 128, becomes its own variable at larger batch sizes.
+
+## References
+
+- [Loshchilov and Hutter, SGDR: Stochastic Gradient Descent with Warm Restarts (2016)](https://arxiv.org/abs/1608.03983)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)

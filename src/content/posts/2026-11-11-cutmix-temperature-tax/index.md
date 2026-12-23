@@ -61,3 +61,8 @@ The baseline says the same thing from the other side. Its clean temperature (1.6
 Temperature-scale a CutMix model for clean-distribution use and you get full calibration plus the accuracy gain. Don't temperature-scale it for occluded inputs, because the clean-fitted scalar over-sharpens there and no scalar helps. The tax is flat in probability, which is exactly the kind of distortion a temperature can't undo. The label-smoothing residual from [the calibration posts](/posts/temperature-scaling-measured/) was the first case of this I'd seen; this is the second, from the opposite direction. Smoothing's damage was two-thirds repairable, CutMix's patched deficit is zero percent repairable, and its clean deficit is one hundred percent. Three shapes of under-confidence, and the single-scalar tool only sees scale.
 
 The open prediction from the probe post is unchanged: at 80 and 160 epochs the raw tax should keep falling toward zero on patched and clean inputs together. The 80-epoch arms were training as I wrote this. Caveats: one dataset, one small model, one augmentation at one dose, two budgets, temperatures fitted on 1,000 test images and judged on 9,000, and a patched set drawn from CutMix's own sampler, so the deficits are specific to that box distribution.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)

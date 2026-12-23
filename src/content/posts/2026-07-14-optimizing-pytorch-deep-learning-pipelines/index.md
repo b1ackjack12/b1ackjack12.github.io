@@ -73,3 +73,9 @@ Sometimes the bottleneck isn't data but how autograd tracks operations. Every te
 ## Conclusion
 
 Profiling is part of the normal development loop rather than a one-off. The profiler lets you separate CPU-bound data loading from GPU-bound compute instead of guessing. Look at the timeline first, fix the `DataLoader` settings, check memory, and only then think about scaling the model.
+
+## References
+
+- [PyTorch documentation, torch.utils.data (DataLoader, num_workers, persistent_workers)](https://pytorch.org/docs/stable/data.html)
+- [PyTorch documentation, torch.utils.checkpoint](https://pytorch.org/docs/stable/checkpoint.html)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

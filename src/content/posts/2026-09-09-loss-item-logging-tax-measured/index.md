@@ -65,3 +65,8 @@ Where did the advice come from, then? Partly from different problems that ride a
 Almost nothing, which is the finding. `loss.item()` per step stays in my loops; it costs one to four percent on small models and nothing on large ones, and readability wins at that price. Two changes are worth making. `set_postfix` on every iteration of a fast loop becomes a postfix update every 50 steps (its 5% was the biggest real line item on the board). And for the rare loop where every percent matters, the GPU-accumulation pattern (`loss_sum += loss.detach()`, one `.item()` per epoch) measured as free.
 
 Things this doesn't cover: one machine, one very fast CPU, no distributed, no TPU. If your trainer runs on eight ranks or XLA, the advice may still hold there. For the single-GPU case where it gets dispensed most freely, the tax is pocket change, and the real cost [was in the input pipeline all along](/posts/dataloader-num-workers-windows/). It took an afternoon and five regimes to fail to confirm a claim I've repeated for years.
+
+## References
+
+- [PyTorch documentation, torch.utils.data (DataLoader, num_workers, persistent_workers)](https://pytorch.org/docs/stable/data.html)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)

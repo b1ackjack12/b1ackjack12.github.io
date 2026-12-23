@@ -55,7 +55,7 @@ quantize_static(pre, static8, Calib(xtr), weight_type=QuantType.QInt8)
 | dynamic quint8 | 100 KB | 93.93% | 99.69% | 0.262 ms |
 | static int8 | **103 KB** | 93.86% | 99.69% | **0.033 ms** |
 
-Size: 3.6x smaller with both methods, the one promise quantization always keeps, now confirmed on a second architecture. Accuracy: static int8 lost 0.13 points, which on this test set is four windows out of 2,947; the model disagrees with its fp32 parent on nine windows total. Given the [LOSO finding](/posts/har-loso-error-analysis/) that the dominant error mode is a sit/stand ambiguity worth hundreds of windows, the quantization penalty is a rounding error.
+Size: 3.6x smaller with static quantization and 3.7x with dynamic, the one promise quantization always keeps, now confirmed on a second architecture. Accuracy: static int8 lost 0.13 points, which on this test set is four windows out of 2,947; the model disagrees with its fp32 parent on nine windows total. Given the [LOSO finding](/posts/har-loso-error-analysis/) that the dominant error mode is a sit/stand ambiguity worth hundreds of windows, the quantization penalty is a rounding error.
 
 ![A large glowing model crystal being compressed through a forge into a tiny dense cube, with a balance scale showing the tiny cube weighing almost the same in accuracy](./figure-1.jpg)
 
@@ -68,3 +68,9 @@ One caveat: my measurements ran on a desktop x86 CPU. The ratios I'd trust to tr
 ## Where the series ends up
 
 Three posts, one model. Split by subject or the number is misleading; read the confusion matrix or the number hides the mechanism; quantize with the traps mapped and the artifact costs four windows of accuracy for a 3.6x smaller flash footprint. The 374 KB float model and the 103 KB int8 model make the same sit/stand mistakes on the same difficult subjects. That fix is still the per-subject calibration idea from the LOSO post, a firmware feature rather than a quantization flag.
+
+## References
+
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+- [ONNX Runtime documentation, Quantize ONNX models](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)

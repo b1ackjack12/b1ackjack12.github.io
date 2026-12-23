@@ -63,3 +63,10 @@ One row above is a confession. The face-off chose AdamW's dose by single-seed sc
 What I'd put in a config file. For Adam at lr 1e-3 on a run like mine, anything in 1e-4–5e-4 is on the shelf; 10x more is a cliff. For AdamW, the PyTorch default of 0.01 sits inside the active range (my 5e-2 arm is the measured good edge of the shelf), and anything at Adam-ish magnitudes is a silent no-op. Across optimizers, don't port the number. The units differ, and the config key being spelled the same is the trap.
 
 A few caveats. One model, one dataset, one 10-epoch cosine budget, lr fixed at 1e-3. Weight decay and learning rate interact (decoupled decay scales with lr), so these shelf locations only travel as far as the recipe does. I'd bet on the shape; the x-axis I'd re-measure.
+
+## References
+
+- [Loshchilov and Hutter, Decoupled Weight Decay Regularization (2017)](https://arxiv.org/abs/1711.05101)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

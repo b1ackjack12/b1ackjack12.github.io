@@ -43,3 +43,10 @@ The objection comes from [my own early-stopping post](/posts/early-stopping-chec
 The decision table is short. Shipping an argmax API: do nothing. Training from scratch with probability consumers downstream: smoothing 0.02. A trained model you can't retrain: temperature on 500 held-out labels, a full repair if it's merely over- or underconfident, partial if it was trained at smoothing 0.1.
 
 Caveats: one dataset, 10 classes, 10-epoch budgets, in-distribution test data. Temperature is known to drift when the test distribution shifts, and nothing here measures that. Within its lane, though: a hundred training runs to understand the problem, one scalar to fix it.
+
+## References
+
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

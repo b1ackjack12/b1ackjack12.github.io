@@ -56,3 +56,11 @@ I expected CutMix to roughly repeat mixup's accuracy story. It did worse, by a l
 On calibration, the same overshoot logic from [the label smoothing series](/posts/label-smoothing-dose-response/) prices every row. My baseline is only +2.8 overconfident, so a requested confidence of 73 overshoots through honest into deeply underconfident (ECE 10.49), while the p=0.5 arm's gentler request of 86 lands close enough that ECE only drifts from 2.85 to 3.31. And `p` turned out to be a linear dial on requested confidence: 0.5 × 100 + 0.5 × 73 ≈ 86.5, logged 86.4. That's the same kind of dose control as label smoothing's ε, as a coin flip per batch instead of a constant per label.
 
 Caveats: one dataset, one small model, one budget, and the long-schedule regime left unmeasured. What this adds to the mixup post: the confidence arithmetic survived different pixel mechanics, a different realized `lam` distribution, and a duty-cycle knob it predicted linearly. If you ship mixup or CutMix you can write down the model's approximate mean confidence before training, and if you were counting on that number for calibration, [one fitted scalar afterwards](/posts/temperature-scaling-measured/) is still the cheaper, better tool.
+
+## References
+
+- [Yun et al., CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features (2019)](https://arxiv.org/abs/1905.04899)
+- [Zhang et al., mixup: Beyond Empirical Risk Minimization (2017)](https://arxiv.org/abs/1710.09412)
+- [Müller et al., When Does Label Smoothing Help? (2019)](https://arxiv.org/abs/1906.02629)
+- [Guo et al., On Calibration of Modern Neural Networks (2017)](https://arxiv.org/abs/1706.04599)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)

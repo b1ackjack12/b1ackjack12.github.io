@@ -57,3 +57,10 @@ EMA's decay doesn't trade off more-versus-less smoothing benefit. The benefit is
 That makes the config advice simple. Compute 1/(1−d), compare it to your total step count, and keep it in the low single-digit percents. For my 3,900-step runs anything from 0.9 to 0.995 is on the shelf, and I'll keep writing 0.99, since the [stacking recipe's](/posts/stacking-the-months-wins/) choice turns out to have been safely mid-shelf all along. Don't copy a decay out of a repo that trains 100x longer; the number doesn't carry, and that's now measured twice, on two optimizers, the second steeper than the first.
 
 Caveats: one model, one dataset, one 10-epoch budget, and the shelf's height (+0.1) is specific to short cosine schedules. On constant LR or longer runs EMA has real work to do and the left half of the curve will look different. The cliff's location is arithmetic, though, and should travel.
+
+## References
+
+- [Loshchilov and Hutter, SGDR: Stochastic Gradient Descent with Warm Restarts (2016)](https://arxiv.org/abs/1608.03983)
+- [Kingma and Ba, Adam: A Method for Stochastic Optimization (2014)](https://arxiv.org/abs/1412.6980)
+- [PyTorch documentation, torch.optim (weight averaging: SWA and EMA)](https://pytorch.org/docs/stable/optim.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

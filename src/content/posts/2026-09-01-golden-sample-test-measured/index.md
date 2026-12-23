@@ -83,3 +83,8 @@ The top-1 column matters too. Two of the seven bugs, wrong normalization stats a
 Store the golden inputs as raw uint8, never as preprocessed tensors; a saved tensor carries the old pipeline into the test and hides exactly the bugs it exists to catch. Recompute the golden logits only when the model is retrained, as part of the training run. And run the test both in CI and at serving startup: a C++ serving stack can read the same two `.npy` files.
 
 A few caveats. One small model, one dataset, one machine. A deeper network or a heavier input pipeline will have a different noise floor (fp16 drift compounds with depth), so the two tables aren't portable constants. The procedure is: measure your legitimate variation, measure a couple of injected bugs, put the tolerance in the gap. Mine took an afternoon, less than I once spent finding a BGR swap by reading serving code.
+
+## References
+
+- [PyTorch documentation, Reproducibility](https://pytorch.org/docs/stable/notes/randomness.html)
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

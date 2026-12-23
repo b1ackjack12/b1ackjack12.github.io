@@ -77,3 +77,8 @@ The claim is narrow: for a standard crop/flip/jitter recipe on a 10k-image CIFAR
 The other lesson is the one from the middle of the post: my first five seeds produced a clean, publishable, wrong ordering. Nothing about the setup was sloppy, and it still misled me, because a 0.3-point effect can't be resolved with five samples of 0.3-to-0.6-point noise. If a blog post, mine included, reports a small accuracy difference from a handful of runs without spreads, treat it as an anecdote. The cheap fix is the one this speedup happens to buy: when a run costs 10 seconds, there's no excuse not to run ten of them.
 
 So the [catch from the earlier post](/posts/gpu-image-augmentation-torchvision-v2/) gets its answer, at least for my workloads: real mechanism, no measurable damage, and the fast path is now my default for image experiments. Measure it on the augmentation policy you actually use before taking my word for it.
+
+## References
+
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)
+- [PyTorch, Start Locally (install matrix for CUDA builds)](https://pytorch.org/get-started/locally/)

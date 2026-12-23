@@ -91,3 +91,11 @@ At batch 128 the default mode gave the same shape of result: 35.6 ms to 31.1 ms,
 With qualifications. It's an unofficial wheel, so pin the version, expect each PyTorch upgrade to need a matching Triton bump, and know that `pip uninstall triton-windows` returns you to eager mode if anything misbehaves. For long training runs on a Windows box the trade looks worth it. For everyday iteration, eager mode with the previous three posts' flags remains the default; a compiler you wait 44 seconds for is a tool for runs measured in hours.
 
 The tally at batch 32, all on the same GPU: 21.4 ms with nothing enabled, 17.6 ms with the flags, 11.1 ms with autocast, 9.1 ms with channels_last, 8.2 ms compiled. 2.6x end to end, with no change of hardware or OS. The most effective single change was autocast; the most work per millisecond was this one. Cheap wins first, compiler last, is the one piece of this series I'd expect to hold on anyone else's machine.
+
+## References
+
+- [PyTorch documentation, torch.compile](https://pytorch.org/docs/stable/generated/torch.compile.html)
+- [PyTorch documentation, Automatic Mixed Precision (torch.amp)](https://pytorch.org/docs/stable/amp.html)
+- [PyTorch tutorial, Channels Last Memory Format](https://pytorch.org/tutorials/intermediate/memory_format_tutorial.html)
+- [PyTorch documentation, CUDA semantics (TF32, cuDNN settings)](https://pytorch.org/docs/stable/notes/cuda.html)
+- [He et al., Deep Residual Learning for Image Recognition (2015)](https://arxiv.org/abs/1512.03385)

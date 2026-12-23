@@ -61,3 +61,7 @@ The usual claim for `torch.no_grad()` is "faster inference". Measured on batch-5
 Both are preventable with checks that cost nothing: `assert not model.training` at the top of the serving entrypoint, and outputs computed under `inference_mode`. The [golden-sample test](/posts/image-preprocessing-bugs-ranked/) from the preprocessing post catches this class too, with one amendment: include a batch-size-1 golden sample. A batch-256 golden check would have signed off on the 89.09% impostor. The single-image check fails it immediately, at 10% accuracy.
 
 Forgotten `eval()` at batch 1 is the most destructive mistake in the deployment series so far: seventy-nine points below baseline, from one absent line that every tutorial warns about and every codebase eventually omits anyway. The warnings clearly aren't enough; a test is what catches it.
+
+## References
+
+- [Krizhevsky, The CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)

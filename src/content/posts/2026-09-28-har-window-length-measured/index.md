@@ -50,3 +50,7 @@ The curve does have a shape, though. Each step down the table costs roughly trip
 Benchmark defaults encode someone's trade-off from years ago (2.56 seconds presumably balanced accuracy against the memory of 2012-era phones), and inheriting them means inheriting a latency budget nobody chose. The sweep cost eight minutes of GPU time on [the 50-split harness](/posts/har-augmentation-fifty-splits/) I already had, and it turns the window into a menu: 96 samples if accuracy is sacred, 64 as the sensible default (−0.34 for half the latency), 32 where responsiveness or battery rules, minus a worst-user cost the mean doesn't show.
 
 Caveats: one dataset, lab-mounted waist sensors, six coarse activities, and center-crops of fixed windows rather than a true re-windowing of the raw stream. Finer-grained activities (gestures, sport technique) plausibly need every sample. But if your window length came from a benchmark README, the sweep is cheap and you're probably buying context the classifier never uses.
+
+## References
+
+- [UCI Machine Learning Repository, Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
