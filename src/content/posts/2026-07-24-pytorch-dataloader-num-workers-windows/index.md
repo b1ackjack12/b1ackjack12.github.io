@@ -27,6 +27,8 @@ for ep in range(2):
 
 I timed each epoch separately and also the wait for the first batch. That second number turned out to be where the Windows-specific cost shows up.
 
+This post times the data loader by itself, with no model behind it. The same question measured inside a real training loop (ResNet18 on CIFAR-10, where the GPU sets the floor) is in [a later post](/posts/dataloader-num-workers-windows/).
+
 ## Light pipeline: no worker count beat zero workers
 
 Trivial transforms, 60,000 samples, 235 batches per epoch:

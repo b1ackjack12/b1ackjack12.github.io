@@ -14,7 +14,7 @@ tags: ["pytorch", "dataloader", "windows", "performance", "training"]
 
 The standard advice for a slow PyTorch input pipeline is one line long: set `num_workers` to something bigger than zero and let subprocesses prepare batches while the GPU trains. This week I finally measured it on my own machine (Windows, RTX 4080 SUPER, ResNet18 on CIFAR-10 with standard augmentation), and it made training slower, by an amount that grew with how many workers I added.
 
-It joins earlier Windows-specific findings ([torch.compile needed version pinning and a MAX_PATH workaround](/posts/torch-compile-on-windows/), [the driver silently spills VRAM to system memory](/posts/training-past-gpu-memory-limits/)), and this one has the simplest fix: one keyword argument.
+It joins earlier Windows-specific findings ([torch.compile needed version pinning and a MAX_PATH workaround](/posts/torch-compile-on-windows/), [the driver silently spills VRAM to system memory](/posts/training-past-gpu-memory-limits/)), and this one has the simplest fix: one keyword argument. An [earlier benchmark](/posts/pytorch-dataloader-num-workers-windows/) timed the loader by itself on FashionMNIST with a light and a heavy transform stack. This one times whole training epochs, where the GPU's own work sets the floor.
 
 ## The measurement
 

@@ -53,7 +53,7 @@ I reran the entire LOSO sweep with it, another 30 models, so 60 for the day:
 | mean LOSO accuracy | 94.31% | 95.75% |
 | std across subjects | 6.66 | 5.19 |
 | worst subject | 77.0% | 82.7% |
-| subjects at 100% | 9 | 12 |
+| subjects at 100% | 8 | 12 |
 
 The mean moves +1.4 points, which is nice but not the point. The point is the tail: subject 16 goes from 77.0% to 84.7%, subject 14 from 77.7% to 88.5%. The two worst users recover roughly half of their gap to the mean, and the sit/stand confusions drop from 485 to 368.
 

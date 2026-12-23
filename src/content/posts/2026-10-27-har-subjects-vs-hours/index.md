@@ -12,7 +12,7 @@ thumbnail: "./thumbnail.jpg"
 tags: ["imu", "har", "data collection", "sensors", "statistics"]
 ---
 
-The HAR posts keep hitting one fact: [subject identity is the hard axis](/posts/imu-har-subject-vs-random-split/). Split by subject and accuracy drops eight points; the worst subject in any split trails the average by fifteen; [every augmentation win](/posts/har-augmentation-fifty-splits/) and [every robustness trick](/posts/har-gyro-failure-insurance/) earns its keep mostly on the hardest person. Which raises a question that comes before any of that tuning: with a fixed data-collection budget, do you recruit more people or record more hours per person?
+The HAR posts keep hitting one fact: [subject identity is the hard axis](/posts/imu-har-subject-vs-random-split/). Split by subject and accuracy drops about two points; the worst subject in any split trails the average by fifteen; [every augmentation win](/posts/har-augmentation-fifty-splits/) and [every robustness trick](/posts/har-gyro-failure-insurance/) earns its keep mostly on the hardest person. Which raises a question that comes before any of that tuning: with a fixed data-collection budget, do you recruit more people or record more hours per person?
 
 That's measurable with the [usual harness](/posts/har-augmentation-fifty-splits/). Fifty paired splits; in each one, 9 random test subjects held out and a pool of 21 to train from. The dose-response arms train on all windows from 21, 15, 10 or 5 randomly chosen pool subjects. Then the arm that decides the question, mix10: windows drawn from all 21 pool subjects but subsampled to exactly match the 10-subject arm's window count, split by split. Same volume, so whatever separates mix10 from s10 is purely the number of distinct people.
 
